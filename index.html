@@ -6,7 +6,7 @@
 <title>Woodhouse Blending &amp; Brewing</title>
 <meta name="description" content="Woodhouse Blending &amp; Brewing: small batch craft beer, free live music, art and a kitchen in Santa Cruz, California. 119 Madrone St.">
 <meta name="theme-color" content="#0a0f0f">
-<meta name="woodhouse-build" content="202612012030">
+<meta name="woodhouse-build" content="202612012053">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Woodhouse Blending &amp; Brewing">
 <meta property="og:description" content="Woodhouse Blending &amp; Brewing: small batch craft beer, free live music, art and a kitchen in Santa Cruz, California. 119 Madrone St.">
@@ -1374,7 +1374,52 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
 
 /* v35: share button in event pop-ups */
 .ev-share{display:inline-flex;align-items:center;gap:8px}
-.ev-share svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>
+.ev-share svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* v36: events rail scrolls sideways everywhere (arrows, drag, trackpad, keys) */
+.ev-pin{overflow:visible}
+.ev-rail{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut-l);padding-top:8px;padding-bottom:22px;scrollbar-width:thin;scrollbar-color:rgba(137,216,208,.55) rgba(242,234,217,.06);cursor:grab;transform:none!important}
+.ev-rail::-webkit-scrollbar{height:8px}.ev-rail::-webkit-scrollbar-track{background:rgba(242,234,217,.06);border-radius:8px;margin:0 var(--gut-r) 0 var(--gut-l)}
+.ev-rail::-webkit-scrollbar-thumb{background:rgba(137,216,208,.55);border-radius:8px}
+.ev-rail.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}.ev-rail.dragging .ev{pointer-events:none}
+.ev-rail .ev{scroll-snap-align:start}
+.ev-rail:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:12px}
+.ev-ctl{display:flex;align-items:center;gap:12px;margin:-4px auto 18px}
+.ev-ctl.none{display:none}
+.ev-track{position:relative;flex:1;height:4px;border-radius:4px;background:rgba(242,234,217,.08);overflow:hidden}
+.ev-track span{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:4px;background:linear-gradient(90deg,var(--teal),#b9ece6);transition:left .15s linear}
+.ev-nav{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--cream);cursor:pointer;border:1px solid rgba(196,145,92,.45);
+  background-image:linear-gradient(165deg,rgba(40,26,14,.4),rgba(10,8,6,.85)),var(--oak-tex,linear-gradient(#3a2614,#1a120a));background-size:auto,300px auto;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,235,200,.12);transition:transform .25s var(--ease),border-color .25s,opacity .25s}
+.ev-nav:hover:not(:disabled){transform:translateY(-2px);border-color:var(--teal);color:var(--teal)}
+.ev-nav:disabled{opacity:.3;cursor:default}
+@media (hover:none) and (pointer:coarse){.ev-nav{display:none}.ev-rail{cursor:auto}}
+
+/* v36: the wooden "What's on this week" calendar button */
+.btn-week{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:14px;padding:8px 10px 8px 8px;min-height:60px;border-radius:16px;text-decoration:none;color:var(--cream);text-shadow:0 1px 2px rgba(0,0,0,.65);
+  border:1px solid rgba(214,166,108,.6);background:#2a1a0e;
+  box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 4px rgba(137,216,208,.10),inset 0 1px 0 rgba(255,235,200,.22),inset 0 -2px 0 rgba(0,0,0,.35);
+  transition:transform .35s var(--ease),box-shadow .35s,border-color .3s}
+.btn-week>*{position:relative;z-index:1}
+.btn-week>.wk-wood{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden}
+.wk-wood::before{content:"";position:absolute;inset:0;background:var(--oak-tex,linear-gradient(90deg,#5a3a1e,#3a2412)) 12% 30%/300px auto;filter:contrast(1.25) brightness(.85)}
+.wk-wood::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,222,180,.16),rgba(0,0,0,0) 38%),linear-gradient(90deg,rgba(14,10,7,.18),rgba(30,18,9,.26) 45%,rgba(12,9,6,.42));box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.btn-week:hover,.btn-week:focus-visible{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 16px 36px rgba(0,0,0,.5),0 0 0 5px rgba(137,216,208,.22),0 0 34px rgba(137,216,208,.25),inset 0 1px 0 rgba(255,235,200,.25)}
+.btn-week:focus-visible{outline:none}
+.wk-cal{position:relative;flex:none;width:50px;height:52px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;background:#f4ecdc;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.08);transform-origin:50% 0;transition:transform .5s var(--ease)}
+.wk-mon{display:block;height:17px;line-height:18px;text-align:center;background:var(--teal);color:#0b1211;font:700 10px/18px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;padding-left:.16em}
+.wk-day{flex:1;display:grid;place-items:center;font:800 24px/1 var(--f-display);letter-spacing:-.03em;color:#1a120b}
+.wk-rings{position:absolute;top:-3px;left:0;right:0;display:flex;justify-content:space-between;padding:0 11px;z-index:2}
+.wk-rings i{width:5px;height:9px;border-radius:3px;background:linear-gradient(#3a2a1c,#120b06);box-shadow:0 1px 0 rgba(255,255,255,.25)}
+.btn-week:hover .wk-cal{transform:rotate(-4deg) translateY(-1px)}
+.wk-txt{display:flex;flex-direction:column;line-height:1.1;text-align:left}
+.wk-txt small{font:500 10.5px var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:#d9b88f}
+.wk-txt b{font:700 17px var(--f-body);letter-spacing:-.01em;margin-top:3px;white-space:nowrap}
+.wk-arr{flex:none;width:36px;height:36px;margin-left:6px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#0b1211;font-weight:700;transition:transform .35s var(--ease)}
+.btn-week:hover .wk-arr{transform:translateX(3px)}
+@media (prefers-reduced-motion:no-preference){.btn-week::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 0 rgba(137,216,208,.5);animation:wkPulse 2.6s 2.2s 2 ease-out}}
+@keyframes wkPulse{0%{box-shadow:0 0 0 0 rgba(137,216,208,.55)}100%{box-shadow:0 0 0 16px rgba(137,216,208,0)}}
+.hero-cta{align-items:center}
+@media (max-width:420px){.btn-week{gap:11px}.wk-txt b{font-size:15.5px}.wk-arr{width:32px;height:32px}}</style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -1445,7 +1490,13 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
       <p class="tag">More than just a brewery. A home for <em>small batch fermentation</em>, music, art and everyone in between.</p>
       <div class="hero-act">
         <div class="hero-cta">
-          <a class="btn btn-teal" href="#events">What's on this week <span class="arr">→</span></a>
+          <a class="btn-week" href="#events">
+            <span class="wk-wood" aria-hidden="true"></span>
+            <span class="wk-cal" aria-hidden="true"><span class="wk-rings"><i></i><i></i></span><span class="wk-mon" id="wkMon">This</span><span class="wk-day" id="wkDay">wk</span></span>
+            <span class="wk-txt"><small>On the calendar</small><b>What's on this week</b></span>
+            <span class="wk-arr" aria-hidden="true">→</span>
+          </a>
+          <script>(function(){try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});document.getElementById('wkMon').textContent=o.month;document.getElementById('wkDay').textContent=o.day;}catch(e){}})();</script>
           <a class="btn btn-ghost" href="/visit">Plan a visit</a>
         </div>
       </div>
@@ -1493,8 +1544,13 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
     <h2 data-nowidow-skip>On&nbsp;the <span class="o">Calendar</span></h2>
     <div><p class="lede">Free shows most nights, plus bigger ticketed nights with touring bands, authors and comedians. Here's what's coming up.</p><a class="txt-link" href="/calendar" style="margin-top:18px">Full calendar <span class="arr">→</span></a></div>
   </div>
+  <div class="wrap ev-ctl" aria-label="Scroll the calendar">
+    <div class="ev-track" aria-hidden="true"><span id="evBar"></span></div>
+    <button type="button" class="ev-nav" id="evPrev" aria-label="Earlier events" disabled><span aria-hidden="true">←</span></button>
+    <button type="button" class="ev-nav" id="evNext" aria-label="Later events"><span aria-hidden="true">→</span></button>
+  </div>
   <div class="ev-pin" id="evPin">
-    <div class="ev-rail" id="evRail"></div>
+    <div class="ev-rail" id="evRail" tabindex="0" aria-label="Upcoming events, scroll sideways"></div>
   </div>
 </section>
 <!-- SPACE -->
@@ -2475,7 +2531,25 @@ function renderRail(res){
   if(window.ScrollTrigger)ScrollTrigger.refresh();
 }
 let railList=[];
+/* sideways scroller: arrows, click-and-drag, keyboard, trackpad, and a progress bar */
 if(rail){
+  const prev=document.getElementById('evPrev'),next=document.getElementById('evNext'),bar=document.getElementById('evBar');
+  const step=()=>{const c=rail.querySelector('.ev');return c?(c.getBoundingClientRect().width+20)*Math.max(1,Math.floor(rail.clientWidth/(c.getBoundingClientRect().width+20))):rail.clientWidth*.8;};
+  const sync=()=>{const max=rail.scrollWidth-rail.clientWidth;const p=max>0?rail.scrollLeft/max:0;
+    if(bar){bar.style.width=Math.max(12,rail.clientWidth/Math.max(1,rail.scrollWidth)*100)+'%';bar.style.left=(p*(100-parseFloat(bar.style.width)))+'%';}
+    if(prev)prev.disabled=rail.scrollLeft<4;if(next)next.disabled=rail.scrollLeft>max-4;
+    document.querySelector('.ev-ctl')?.classList.toggle('none',max<=4);};
+  prev&&prev.addEventListener('click',()=>rail.scrollBy({left:-step(),behavior:'smooth'}));
+  next&&next.addEventListener('click',()=>rail.scrollBy({left:step(),behavior:'smooth'}));
+  rail.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync);
+  rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next.click();}if(e.key==='ArrowLeft'){e.preventDefault();prev.click();}});
+  let down=false,moved=false,sx=0,sl=0;
+  rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=rail.scrollLeft;});
+  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(!moved&&Math.abs(dx)>6){moved=true;rail.classList.add('dragging');}if(moved)rail.scrollLeft=sl-dx;});
+  window.addEventListener('pointerup',()=>{if(!down)return;down=false;if(moved){rail.classList.remove('dragging');setTimeout(()=>{moved=false;},0);}});
+  rail.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();}},true);
+  rail.addEventListener('dragstart',e=>e.preventDefault());
+  new MutationObserver(()=>requestAnimationFrame(sync)).observe(rail,{childList:true});sync();
   rail.addEventListener('click',ev=>{const b=ev.target.closest('button.ev');if(!b)return;ev.preventDefault();window.WH.openEvent(railList[+b.dataset.i],+b.dataset.i);});
   loadEvents(renderRail);
 }
@@ -2655,9 +2729,6 @@ mm.add('(min-width: 901px)',()=>{
     onUpdate:self=>setT(Math.min(1,self.progress*1.15)*(MK.length-1))}});
   tl.to(steps[0],{opacity:0,y:-40,duration:.5},1.5).to(steps[1],{opacity:1,y:0,duration:.5},1.8)
     .to('.tangram svg',{scale:1.05,duration:.5,ease:'none'},2.6).to({},{duration:.6},2.9);
-  const r=document.getElementById('evRail');
-  const dist=()=>Math.max(0,r.scrollWidth-window.innerWidth);
-  if(dist()>0)gsap.to(r,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#evPin',start:'top 18%',end:()=>'+='+dist(),pin:'#events',pinSpacing:true,scrub:1,invalidateOnRefresh:true,anticipatePin:1}});
 });
 mm.add('(max-width: 900px)',()=>{document.querySelectorAll('.blend-step').forEach(s=>s.style.opacity=1);autoPlay();return()=>stopAuto();});
 })();
