@@ -1,15 +1,65 @@
 {
   "cleanUrls": true,
   "headers": [
-    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
-    { "source": "/((?!img/|downloads/).*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/((?!img/|downloads/).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
   ],
   "redirects": [
-    { "source": "/food", "destination": "/kitchen", "permanent": true },
-    { "source": "/drink-menu", "destination": "/beer#taps", "permanent": true },
-    { "source": "/reach-out", "destination": "/#visit", "permanent": true },
-    { "source": "/news", "destination": "/#news", "permanent": false },
-    { "source": "/events/:path+", "destination": "/calendar", "permanent": false }
+    {
+      "source": "/food",
+      "destination": "/kitchen",
+      "permanent": true
+    },
+    {
+      "source": "/drink-menu",
+      "destination": "/beer#taps",
+      "permanent": true
+    },
+    {
+      "source": "/reach-out",
+      "destination": "/#visit",
+      "permanent": true
+    },
+    {
+      "source": "/news",
+      "destination": "/#news",
+      "permanent": false
+    },
+    {
+      "source": "/events/:path+",
+      "destination": "/calendar",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/e/:key",
+      "destination": "/api/e?key=:key"
+    }
   ]
 }

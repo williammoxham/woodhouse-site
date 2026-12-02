@@ -177,6 +177,9 @@ modal.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeModa
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
 const slug=t=>String(t).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+const p2=n=>String(n).padStart(2,'0');
+const evKey=e=>slug(e.t)+'-'+e.y+'-'+p2(e.m)+'-'+p2(e.d);
+const shareUrl=e=>location.origin+'/e/'+evKey(e);
 const FALLBACK_IMG=['img/stage-night.jpg','img/crowd.jpg','img/indoor.jpg','img/stage.jpg','img/patio-dusk.jpg'];
 function gcal(e){
   const p=n=>String(n).padStart(2,'0'),hm=h=>p(Math.floor(h))+p(Math.round((h%1)*60));
@@ -196,10 +199,21 @@ function eventHtml(e,i){
     <div class="ev-text">${paras}</div>
     <div class="btn-row" style="margin-top:26px">${tickets?`<a class="btn btn-teal" href="${tickets}" target="_blank" rel="noopener">Get tickets <span class="arr">↗</span></a>`:''}
       <a class="btn ${tickets?'btn-ghost':'btn-teal'}" href="${gcal(e)}" target="_blank" rel="noopener">Add to calendar</a>
-      <a class="btn btn-ghost" href="https://maps.google.com?q=119%20Madrone%20Street%20Santa%20Cruz%2C%20CA%2095060" target="_blank" rel="noopener">Directions</a></div>
+      <a class="btn btn-ghost" href="https://maps.google.com?q=119%20Madrone%20Street%20Santa%20Cruz%2C%20CA%2095060" target="_blank" rel="noopener">Directions</a>
+      <button type="button" class="btn btn-ghost ev-share" data-share="${esc(shareUrl(e))}" data-title="${esc(e.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button></div>
 </div>`;
 }
-function openEvent(e,i){openModal(eventHtml(e,i),{cls:'modal-ev'});}
+const onCal=()=>/\/calendar(\.html)?$/.test(location.pathname);
+function openEvent(e,i){
+  if(onCal()){try{history.replaceState(null,'','#ev-'+evKey(e));}catch(x){}}
+  openModal(eventHtml(e,i),{cls:'modal-ev',onClose:()=>{if(location.hash.startsWith('#ev-')){try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}}});
+  const b=mBody.querySelector('.ev-share');if(!b)return;
+  b.addEventListener('click',async()=>{const url=b.dataset.share,title=b.dataset.title,lbl=b.querySelector('span');
+    if(navigator.share){try{await navigator.share({title:title+' at Woodhouse',text:title+' at Woodhouse',url});return;}catch(x){if(x&&x.name==='AbortError')return;}}
+    try{await navigator.clipboard.writeText(url);lbl.textContent='Link copied';}
+    catch(x){lbl.textContent=url;}
+    setTimeout(()=>{lbl.textContent='Share';},2400);});
+}
 
 /* ---------- Bar packages (same look as catering collections) ---------- */
 const ICONS=['<svg class="tier-ic" viewBox="-100 -100 200 200" aria-hidden="true"><polygon points="0,-84 85,1 0,86 -85,1" fill="#89d8d0"/></svg>',
@@ -278,7 +292,7 @@ noWidows();
 /* copy that arrives later (events, places, pop-ups) */
 let nwT=0;new MutationObserver(()=>{clearTimeout(nwT);nwT=setTimeout(()=>noWidows(),60);}).observe(document.body,{childList:true,subtree:true});
 
-window.WH={D,reduce,hasGsap,now,nowMin,todayKey,MON,WD,fmt,esc,laParts,clock12,makeWoodCanvas,makeEbonyCanvas,loadEvents,openStatus,openModal,closeModal,openEvent,openBar,openGallery,slug,lenis:null};
+window.WH={D,reduce,hasGsap,now,nowMin,todayKey,MON,WD,fmt,esc,laParts,clock12,makeWoodCanvas,makeEbonyCanvas,loadEvents,openStatus,openModal,closeModal,openEvent,evKey,shareUrl,openBar,openGallery,slug,lenis:null};
 
 /* ---------- Motion (shared) ---------- */
 if(reduce||!hasGsap)return;

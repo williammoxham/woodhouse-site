@@ -32,7 +32,7 @@ const row=p=>`<li><button type="button" data-place="${reg(p)}"><b>${esc(p.n)}</b
 const pg=document.getElementById('vzPartners');
 if(pg)pg.innerHTML=P.partners.map(p=>Object.assign(p,{partner:true})).map((p,i)=>`<button type="button" class="vz-partner" data-place="${reg(p)}">
   <span class="vz-pn">${String(i+1).padStart(2,'0')}</span><span class="chip warm">${esc(p.kind||'Partner')}</span>
-  <b>${esc(p.n)}</b><small>${esc(p.s||'')}</small>${p.a?`<span class="vz-paddr">${esc(p.a)}</span>`:''}<em>More +</em></button>`).join('');
+  <b data-nowidow-skip>${esc(p.n)}</b><small>${esc(p.s||'')}</small>${p.a?`<span class="vz-paddr">${esc(p.a)}</span>`:''}<em>More +</em></button>`).join('');
 /* beer trail */
 const bt=document.getElementById('vzBeer');
 if(bt){const half=Math.ceil(P.beer.length/2);const cols=[P.beer.slice(0,1),P.beer.slice(1)];

@@ -1344,3 +1344,14 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
 #play .split>div{min-width:0}
 #play .sec-head h2{font-size:clamp(40px,5.2vw,92px);overflow-wrap:normal}
 @media (max-width:480px){.contact-card .ci .v{font-size:clamp(13px,3.9vw,16px);white-space:nowrap}}
+
+/* v34: partners grid holds 8 evenly; names always fit their card */
+.vz-pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vz-partner b{overflow-wrap:break-word;hyphens:manual}
+@media (max-width:1100px){.vz-pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.vz-partner b{font-size:clamp(16px,4.3vw,22px);line-height:1.05}.vz-partner{padding:16px}.vz-partner .chip{font-size:9.5px;letter-spacing:.12em}}
+@media (max-width:420px){.vz-pgrid{grid-template-columns:1fr}.vz-partner b{font-size:22px}}
+
+/* v35: share button in event pop-ups */
+.ev-share{display:inline-flex;align-items:center;gap:8px}
+.ev-share svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

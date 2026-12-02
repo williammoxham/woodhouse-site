@@ -3,7 +3,7 @@
 const box=document.getElementById('heroMark');
 if(!box||!window.THREE)return;
 const {reduce,makeWoodCanvas}=window.WH;
-const SET={hold:1.2,turns:3,dur:3.2,ms:.08,me:.92,depth:34,idle:.45};
+const SET={hold:1.1,turns:5.5,dur:2.4,ms:.55,me:.60,depth:34,idle:.45};
 
 /* logo geometry (256 x 340, y down) */
 const LOGO_OUTER=[[0,0],[256,0],[256,213],[213,213],[171,255],[171,340],[128,298],[86,340],[86,255],[44,213],[0,213]];
@@ -146,7 +146,7 @@ function buildMorph(t){
 }
 
 /* timeline: person, fast spin + morph, then the slow idle turn */
-let mode=reduce?'idle':'wait',t0=0,rot=reduce?.45:0,vel=0,drag=false,lx=0,last=0,base=0,hold=SET.hold;
+let mode='wait',t0=0,rot=0,vel=0,drag=false,lx=0,last=0,base=0,hold=SET.hold;
 const TAU=Math.PI*2;
 function start(){if(mode!=='wait'||!SIL)return;mode='play';t0=performance.now();base=0;hold=SET.hold;}
 function replay(h){if(!SIL)return;base=((rot%TAU)+TAU)%TAU;hold=h;mode='play';t0=performance.now();lastMorph=-1;vel=0;kick();}
@@ -187,14 +187,15 @@ let vis=true,raf=0;const clock=new THREE.Clock();
 function kick(){if(vis){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}}
 function frame(){
   const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
-  if(mode==='wait'&&SIL&&t>.4)start();
+  if(mode==='wait'&&SIL&&t>.4&&!document.hidden)start();
   let morphT=1,spin=0,swell=0;
   if(mode==='wait'){morphT=0;}
   else if(mode==='play'){const el=(performance.now()-t0)/1000;
     const front=base>Math.PI?TAU:0;
     if(el<hold){morphT=0;spin=base+(front-base)*ease(Math.min(1,el/(hold*.7)));}
-    else if(el<hold+SET.dur){const p=(el-hold)/SET.dur;spin=front+ease(p)*SET.turns*TAU;morphT=Math.max(0,Math.min(1,(p-SET.ms)/(SET.me-SET.ms)));swell=Math.sin(Math.PI*p);}
-    else{mode='idle';rot=0;last=0;}}
+    else if(reduce&&el<hold+1.6){const p=(el-hold)/1.6;spin=front;morphT=ease(p);}
+    else if(!reduce&&el<hold+SET.dur){const p=(el-hold)/SET.dur;spin=front+ease(p)*SET.turns*TAU;morphT=Math.max(0,Math.min(1,(p-SET.ms)/Math.max(.05,SET.me-SET.ms)));swell=Math.sin(Math.PI*p);}
+    else{mode='idle';rot=front+(reduce?0:SET.turns*TAU);last=0;}}
   if(SIL&&mode!=='idle'){const fin=morphT>=1;mesh.visible=!fin;finalA.visible=finalB.visible=fin;
     if(!fin&&Math.abs(morphT-lastMorph)>.002){buildMorph(morphT);lastMorph=morphT;}}
   if(mode==='idle'){mesh.visible=false;finalA.visible=finalB.visible=true;
@@ -208,6 +209,5 @@ function frame(){
   if(vis&&(!reduce||mode==='play'))raf=requestAnimationFrame(frame);
 }
 new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis){clock.getDelta();kick();}}).observe(box);
-if(reduce)setTimeout(frame,300);
 frame();
 })();

@@ -23,7 +23,7 @@ const dayDiff=e=>Math.round((Date.UTC(e.y,e.m-1,e.d)-Date.UTC(now.y,now.m-1,now.
 const ticketChip=e=>e.tickets||e.cats.includes('Ticketed');
 let view='cards',shown=[],monthKey=null,pickDay=null;
 const filtered=()=>cur==='All'?all:all.filter(e=>e.cats.includes(cur));
-function open(e){try{history.replaceState(null,'','#ev-'+window.WH.slug(e.t));}catch(x){}window.WH.openEvent(e,all.indexOf(e));}
+function open(e){window.WH.openEvent(e,all.indexOf(e));}
 
 /* ---- poster cards, like the home page, with tickets right on the card ---- */
 function renderCards(){
@@ -86,7 +86,7 @@ if(list)loadEvents(res=>{
   note.textContent=res.live?'Updated from our events calendar.':'Showing a saved list of upcoming shows. The full calendar loads on the live site.';
   if(cur!=='All'&&!all.some(e=>e.cats.includes(cur)))cur='All';
   renderFilters();renderList();
-  const h=location.hash.slice(1);if(h.startsWith('ev-')&&!opened){const e=all.find(x=>'ev-'+window.WH.slug(x.t)===h);if(e){opened=true;window.WH.openEvent(e,all.indexOf(e));}}
+  const h=location.hash.slice(1);if(h.startsWith('ev-')&&!opened){const e=all.find(x=>'ev-'+window.WH.evKey(x)===h)||all.find(x=>'ev-'+window.WH.slug(x.t)===h);if(e){opened=true;window.WH.openEvent(e,all.indexOf(e));}}
 });
 
 /* artist wall */
