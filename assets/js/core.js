@@ -143,9 +143,32 @@ function makeWoodCanvas(bump){
   }
 
 /* ebony: the house grain taken down to a deep near-black brown with faint warm streaks */
-function makeEbonyCanvas(){const src=makeWoodCanvas(false),c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');
-  x.filter='brightness(.62) contrast(1.9) saturate(.4)';x.drawImage(src,0,0);x.filter='none';
-  x.globalCompositeOperation='multiply';x.fillStyle='#7d6a60';x.fillRect(0,0,c.width,c.height);return c;}
+function makeEbonyCanvas(){return finishCanvas('ebony');}
+/* logo finishes, picked in the Looks panel: the house grain re-stained or re-gilded */
+const FINISH={
+  ebony:{f:'brightness(.62) contrast(1.9) saturate(.4)',m:'#7d6a60',metal:0,rough:.32,cc:1,ccr:.08},
+  oak:{f:'none',m:null,metal:0,rough:.4,cc:.9,ccr:.16},
+  walnut:{f:'brightness(.82) contrast(1.35) saturate(.8)',m:'#a3806a',metal:0,rough:.34,cc:1,ccr:.1},
+  gold:{f:'grayscale(1) contrast(1.35) brightness(1.15)',m:'#d9a441',metal:.85,rough:.28,cc:.4,ccr:.12},
+  silver:{f:'grayscale(1) contrast(1.2) brightness(1.25)',m:'#c9d2d8',metal:.85,rough:.3,cc:.4,ccr:.12},
+  lacquer:{f:'brightness(.75) contrast(1.5) saturate(.3)',m:'#b51f2b',metal:0,rough:.2,cc:1,ccr:.03},
+  frost:{f:'grayscale(1) brightness(1.55) contrast(.75)',m:'#e4f1fb',metal:0,rough:.55,cc:.5,ccr:.3},
+  accent:{f:'grayscale(1) brightness(1.15) contrast(1.35)',m:'accent',metal:.1,rough:.32,cc:1,ccr:.08}
+};
+const FINISH_CACHE={};
+function finishCanvas(name){
+  const F=FINISH[name]||FINISH.ebony,m=F.m==='accent'?(getComputedStyle(document.documentElement).getPropertyValue('--teal').trim()||'#89d8d0'):F.m,key=name+m;
+  if(FINISH_CACHE[key])return FINISH_CACHE[key];
+  const src=makeWoodCanvas(false);if(!m&&F.f==='none')return FINISH_CACHE[key]=src;
+  const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');
+  x.filter=F.f;x.drawImage(src,0,0);x.filter='none';
+  if(m){x.globalCompositeOperation='multiply';x.fillStyle=m;x.fillRect(0,0,c.width,c.height);}
+  return FINISH_CACHE[key]=c;}
+/* point a three.js material at a finish (map + surface) */
+function applyFinish(mat,name,mkTex){const F=FINISH[name]||FINISH.ebony;
+  if(mat.map)mat.map.dispose();mat.map=mkTex(finishCanvas(name),true);
+  mat.metalness=F.metal;mat.roughness=F.rough;mat.clearcoat=F.cc;mat.clearcoatRoughness=F.ccr;mat.needsUpdate=true;}
+const lookFinish=()=>(window.WH_LOOK&&window.WH_LOOK.finish)||'ebony';
 
 /* ---------- Word-by-word reveal ---------- */
 function splitWords(el){
@@ -292,7 +315,7 @@ noWidows();
 /* copy that arrives later (events, places, pop-ups) */
 let nwT=0;new MutationObserver(()=>{clearTimeout(nwT);nwT=setTimeout(()=>noWidows(),60);}).observe(document.body,{childList:true,subtree:true});
 
-window.WH={D,reduce,hasGsap,now,nowMin,todayKey,MON,WD,fmt,esc,laParts,clock12,makeWoodCanvas,makeEbonyCanvas,loadEvents,openStatus,openModal,closeModal,openEvent,evKey,shareUrl,openBar,openGallery,slug,lenis:null};
+window.WH={D,reduce,hasGsap,now,nowMin,todayKey,MON,WD,fmt,esc,laParts,clock12,makeWoodCanvas,makeEbonyCanvas,finishCanvas,applyFinish,lookFinish,FINISH,loadEvents,openStatus,openModal,closeModal,openEvent,evKey,shareUrl,openBar,openGallery,slug,lenis:null};
 
 /* ---------- Motion (shared) ---------- */
 if(reduce||!hasGsap)return;

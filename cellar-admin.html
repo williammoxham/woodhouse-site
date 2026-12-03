@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Woodhouse Control</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600;700;800&family=Albert+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#0a0f0f;--ink2:#111918;--ink3:#18221f;--line:rgba(242,234,217,.10);--line2:rgba(242,234,217,.18);--teal:#89d8d0;--teal2:#5fb3ab;--cream:#f2ead9;--muted:#9db0ac;--amber:#e3a95c;--red:#e07a6a;
+  --fd:"Jost","Futura",system-ui,sans-serif;--fb:"Albert Sans","Avenir Next",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--ink);color:var(--cream);font:15px/1.5 var(--fb);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.k{font:500 10.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.gut{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center}
+.lg{width:min(380px,100%);background:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:30px}
+.lg h1{font:800 28px/1 var(--fd);margin:8px 0 6px}.lg p{color:var(--muted);margin:0 0 20px;font-size:14px}
+.lg input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--ink);font-size:16px}
+.lg input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.err{color:var(--red);font-size:13.5px;min-height:20px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 18px;border:1px solid var(--line2);background:transparent;cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.pri{background:var(--teal);color:#0b1211;border-color:var(--teal)}.btn.pri:hover{background:#a6e5de;color:#0b1211}
+.btn.pri:disabled{opacity:.45;cursor:default}
+.btn.sm{padding:7px 12px;font-size:12.5px}.btn.warn:hover{border-color:var(--red);color:var(--red)}
+.lg .btn{width:100%;margin-top:14px}
+/* app */
+#app[hidden],#login[hidden]{display:none}
+header{position:sticky;top:0;z-index:5;background:rgba(10,15,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-block:12px}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1280px;margin:0 auto}
+.hd h1{font:800 20px/1 var(--fd);margin:0;letter-spacing:.01em}.hd h1 span{color:var(--teal)}
+.sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--teal);color:#0b1211}
+.saved{font:12px var(--fm);color:var(--muted)}.saved.dirty{color:var(--amber)}
+main{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;padding-block:22px 80px}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+.note{border:1px solid var(--line);background:var(--ink2);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--muted);margin-bottom:18px}
+.note b{color:var(--cream)}.note.warn{border-color:rgba(227,169,92,.45)}
+.grp{margin-bottom:22px}.grp h2{font:700 15px var(--fd);letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tiles.barrels{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.tile{position:relative;text-align:left;border:1px solid var(--line);background:var(--ink2);border-radius:14px;padding:11px 12px 12px;cursor:pointer;overflow:hidden;min-height:96px;display:flex;flex-direction:column;gap:3px}
+.tile:hover{border-color:var(--line2)}.tile[aria-current=true]{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+.tile .code{font:600 12px var(--fm);letter-spacing:.08em;display:flex;justify-content:space-between;gap:6px}
+.tile .code i{font-style:normal;color:var(--muted);font-weight:400}
+.tile b{font:700 15px/1.15 var(--fd);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile b.none{color:var(--muted);font-weight:400;font-family:var(--fb);font-size:13.5px}
+.tile .st{font:500 10px var(--fm);letter-spacing:.12em;text-transform:uppercase;margin-top:auto;display:flex;align-items:center;gap:6px}
+.tile .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.fill{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(242,234,217,.06)}.fill span{display:block;height:100%}
+/* editor */
+aside{position:sticky;top:76px;align-self:start;background:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:20px;max-height:calc(100vh - 96px);overflow:auto}
+@media (max-width:980px){aside{position:static;max-height:none}}
+.ed-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.glass{width:44px;height:56px;border-radius:6px 6px 12px 12px;border:2px solid rgba(242,234,217,.35);flex:none;position:relative;overflow:hidden;background:rgba(242,234,217,.04)}
+.glass span{position:absolute;left:0;right:0;bottom:0}
+.ed-h h2{font:800 24px/1 var(--fd);margin:0}.ed-h .k{display:block;margin-top:4px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f .full{grid-column:1/-1}
+label.fl{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fl input,.fl select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--ink);font-size:15px;min-width:0}
+.fl input:focus,.fl select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line2);background:none;border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--cream);color:#0b1211;border-color:var(--cream)}
+.row{display:flex;align-items:center;gap:10px}.row input[type=range]{flex:1;accent-color:var(--teal)}
+.sw{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);flex:none}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.rd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px;gap:8px;margin-top:8px}.rd input{width:100%;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--ink);font-size:14px}
+.rd button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 6px}.rd button:hover{color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts select{padding:7px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--ink);font-size:12.5px}
+.empty-only[hidden],.full-only[hidden]{display:none}
+.tabs{display:inline-flex;gap:4px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{border:0;background:none;border-radius:9px;padding:7px 14px;font:600 13.5px var(--fb);cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--cream);color:#0b1211}
+.hd-grp{display:contents}.hd-grp[hidden]{display:none}
+/* looks */
+#looksView{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:24px;padding-block:22px 90px}
+#looksView[hidden]{display:none}
+@media (max-width:1100px){#looksView{grid-template-columns:minmax(0,1fr)}}
+#looksView>*{min-width:0}.pv-frame{max-width:100%}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{font:700 15px var(--fd);letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.live{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.live .dot{width:9px;height:9px;border-radius:50%;background:#9be38f;box-shadow:0 0 0 4px rgba(155,227,143,.15)}
+.editing{display:inline-flex;align-items:center;gap:8px;font:500 11px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pre{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;background:var(--ink);transition:transform .2s,border-color .2s}
+.pre:hover{transform:translateY(-2px);border-color:var(--line2)}.pre[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+.pre .art{height:74px;position:relative;display:grid;place-items:center}
+.pre .art i{position:absolute;inset:0;background-repeat:repeat}
+.pre .art b{position:relative;font:800 13px var(--fd);letter-spacing:.04em;padding:4px 9px;border-radius:999px}
+.pre .meta{padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px}
+.pre .meta span{font:600 13.5px var(--fb)}
+.pre .sw5{display:flex;gap:3px}.pre .sw5 em{width:16px;height:6px;border-radius:3px}
+.pre small{font:500 9.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.grp-k{font:500 10.5px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cpick{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.cpick input[type=color]{width:38px;height:38px;border:0;padding:0;background:none;border-radius:10px;cursor:pointer;flex:none}
+.cpick input[type=color]::-webkit-color-swatch-wrapper{padding:0}.cpick input[type=color]::-webkit-color-swatch{border:1px solid var(--line2);border-radius:10px}
+.cpick div{display:flex;flex-direction:column;min-width:0}.cpick b{font-size:13.5px}.cpick input[type=text]{width:100%;min-width:0;border:0;background:none;padding:0;font:12.5px var(--fm);color:var(--muted)}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk{font:500 11.5px var(--fm);border-radius:999px;padding:5px 10px;border:1px solid var(--line2);display:inline-flex;gap:6px;align-items:center}
+.chk.ok{color:#9be38f;border-color:rgba(155,227,143,.35)}.chk.bad{color:var(--red);border-color:rgba(224,122,106,.5)}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pat{border:1px solid var(--line);border-radius:12px;height:72px;cursor:pointer;position:relative;overflow:hidden;padding:0;background:var(--ink)}
+.pat i{position:absolute;inset:0}.pat span{position:absolute;left:6px;bottom:5px;font:500 9.5px var(--fm);letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:6px}
+.pat[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
+.places{display:flex;flex-wrap:wrap;gap:6px}
+.places label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.places input{accent-color:var(--teal)}
+.places label:has(input:checked){border-color:var(--teal);color:var(--teal)}
+.rng{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;align-items:center;gap:10px;margin-top:10px}
+.rng input{accent-color:var(--teal);width:100%}.rng output{font:12px var(--fm);color:var(--muted);text-align:right}
+.fin{display:flex;flex-wrap:wrap;gap:8px}
+.fin button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:none;border-radius:999px;padding:6px 12px 6px 6px;font-size:13px;cursor:pointer}
+.fin button i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.25)}
+.fin button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.sched{display:flex;flex-direction:column;gap:8px}
+.sitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sitem.on{border-color:rgba(155,227,143,.45)}.sitem.past{opacity:.5}
+.sitem .sw5{display:flex;gap:3px}.sitem .sw5 em{width:8px;height:28px;border-radius:3px}
+.sitem b{display:block}.sitem small{color:var(--muted);font:12px var(--fm)}
+.sitem .acts{margin:0;gap:6px}
+.addsched{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:12px}
+@media (max-width:640px){.addsched{grid-template-columns:1fr 1fr}.addsched .fl:first-child{grid-column:1/-1}}
+/* preview */
+.pv{position:sticky;top:76px;align-self:start}
+@media (max-width:1100px){.pv{position:static}}
+.pv-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pv-bar select{padding:7px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--ink);font-size:13px}
+.pv-frame{border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#000;position:relative;margin-inline:auto;transition:width .3s}
+.pv-frame iframe{display:block;border:0;width:1280px;height:1600px;transform-origin:0 0}
+.pv-frame.phone{border-radius:28px;border-width:6px;border-color:#222}
+.pv-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--cream);color:#0b1211;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<section id="login" class="gut">
+  <form class="lg" id="lgForm">
+    <span class="k">Woodhouse · staff only</span>
+    <h1>Woodhouse Control</h1>
+    <p>The cellar tanks on the Beer page, and the look of the whole site.</p>
+    <input type="password" id="pw" placeholder="Panel password" autocomplete="current-password" required>
+    <button class="btn pri" type="submit">Unlock</button>
+    <div class="err" id="lgErr" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="gut">
+    <div class="hd">
+      <h1>Woodhouse <span>Control</span></h1>
+      <nav class="tabs" role="tablist" aria-label="Panel sections"><button type="button" role="tab" data-tab="tanks" aria-selected="true">Tanks</button><button type="button" role="tab" data-tab="looks" aria-selected="false">Looks</button></nav>
+      <span class="tab-tanks hd-grp">
+        <span class="seg" role="group" aria-label="What the Beer page shows">
+          <button type="button" data-src="panel">Website shows these</button><button type="button" data-src="app">Use brewing app</button>
+        </span>
+        <span class="sp"></span>
+        <span class="saved" id="saved">Not saved yet</span>
+        <a class="btn sm" href="/beer#cellar" target="_blank" rel="noopener">View Beer page ↗</a>
+        <button class="btn pri" id="save" disabled>Save to website</button>
+      </span>
+      <span class="tab-looks hd-grp" hidden>
+        <span class="sp"></span>
+        <span class="saved" id="lkSaved">Loading looks…</span>
+        <button class="btn pri" id="lkPublish">Publish look</button>
+      </span>
+    </div>
+  </header>
+
+  <main class="gut" id="tanksView">
+    <div>
+      <div class="note" id="note"></div>
+      <div id="groups"></div>
+      <div class="acts" style="margin-top:4px">
+        <button class="btn sm" id="impApp">Copy in from brewing app</button>
+        <button class="btn sm" id="impSample">Start from sample data</button>
+        <button class="btn sm warn" id="lock">Lock panel</button>
+      </div>
+    </div>
+    <aside id="ed" aria-live="polite"></aside>
+  </main>
+
+  <div class="gut" id="looksView" hidden>
+    <div>
+      <div class="card"><div class="live" id="lkLive"></div></div>
+
+      <div class="card">
+        <h2>Start from a look</h2>
+        <p class="sub">Tap one to load it into the editor below. Nothing changes on the site until you publish or schedule it.</p>
+        <div class="grp-k">Everyday and holidays</div><div class="presets" id="lkPresetsH"></div>
+        <div class="grp-k">Patterned houses</div><div class="presets" id="lkPresetsP"></div>
+      </div>
+
+      <div class="card">
+        <h2>Colors</h2>
+        <p class="sub">Five colors run the whole site. Shades, lines and hover states are worked out from these.</p>
+        <div class="cols" id="lkColors"></div>
+        <div class="checks" id="lkChecks"></div>
+      </div>
+
+      <div class="card">
+        <h2>Pattern</h2>
+        <p class="sub">Laid over the places you pick. Keep strength low for texture, push it up for a statement.</p>
+        <div class="pats" id="lkPats"></div>
+        <div id="lkPatOpts">
+          <div class="cols" style="margin-top:14px" id="lkPatColors"></div>
+          <div class="rng"><span class="k">Strength</span><input type="range" id="lkStr" min="2" max="60" step="1"><output id="lkStrO"></output></div>
+          <div class="rng"><span class="k">Size</span><input type="range" id="lkScale" min="50" max="300" step="10"><output id="lkScaleO"></output></div>
+          <div class="grp-k">Show it on</div>
+          <div class="places" id="lkWhere"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Header extras</h2>
+        <p class="sub">What floats behind the morph on the home page, the logo's finish, and a color wash over the header video.</p>
+        <div class="grp-k">Floating in the header</div><div class="chips" id="lkParts"></div>
+        <div class="grp-k">Logo finish</div><div class="fin" id="lkFin"></div>
+        <div class="grp-k">Video tint</div>
+        <div class="row"><div class="cpick" style="flex:none"><input type="color" id="lkTint" aria-label="Video tint color"><div><b>Tint</b><small class="k" style="letter-spacing:.08em">color wash</small></div></div>
+          <input type="range" id="lkTintS" min="0" max="80" step="1" style="flex:1;accent-color:var(--teal)" aria-label="Tint strength"><output id="lkTintO" class="k"></output></div>
+      </div>
+
+      <div class="card">
+        <h2>Schedule</h2>
+        <p class="sub">Scheduled looks switch on and off by themselves on their dates (Pacific time). Outside them, the site wears the everyday look.</p>
+        <div class="sched" id="lkSched"></div>
+        <div class="addsched">
+          <label class="fl"><span class="k">Name</span><input type="text" id="lkSName" maxlength="40"></label>
+          <label class="fl"><span class="k">Starts</span><input type="date" id="lkSStart"></label>
+          <label class="fl"><span class="k">Ends</span><input type="date" id="lkSEnd"></label>
+          <button class="btn" id="lkSAdd">Schedule this look</button>
+        </div>
+      </div>
+
+      <div class="acts">
+        <button class="btn" id="lkHouse">Reset editor to House</button>
+        <button class="btn warn" id="lkHouseLive">Put the site back to House now</button>
+      </div>
+    </div>
+
+    <div class="pv">
+      <div class="pv-bar">
+        <select id="pvPage" aria-label="Preview page"><option value="index">Home</option><option value="beer">Beer</option><option value="calendar">Calendar</option><option value="visit">Visit</option><option value="kitchen">Kitchen</option><option value="events">Events</option><option value="merch">Merch</option></select>
+        <span class="seg"><button type="button" data-dev="desk" aria-pressed="true">Desktop</button><button type="button" data-dev="phone" aria-pressed="false">Phone</button></span>
+        <span class="sp"></span><a class="btn sm" id="pvOpen" href="/" target="_blank" rel="noopener">Open site ↗</a>
+      </div>
+      <div class="pv-frame" id="pvFrame"><iframe id="pvIf" title="Live preview" src="about:blank"></iframe></div>
+      <p class="pv-note">Live preview of your edits. Only you see this until you publish.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.WH_LOOK_NOAPPLY=true;</script>
+<script>/* Woodhouse: Looks engine.
+   Runs first thing in every page's <head>. Applies the active look (colors, pattern, particles,
+   logo finish, video tint) before anything paints, using the copy saved on this device, then
+   checks /api/theme for the current look and swaps it in if it changed.
+   Looks are set in the private panel at /cellar-admin (Looks tab). */
+(function(){
+var root=document.documentElement,KEY='wh-look-v1';
+var HOUSE={id:'house',name:'House',colors:{bg:'#0a0f0f',accent:'#89d8d0',text:'#f2ead9',warm:'#e3a95c',trim:'#c4915c',soft:'#c8d4d1',muted:'#9db0ac',surface:'#111918',surface2:'#18221f',accent2:'#5fb3ab',deep:'#1f4b47',onAccent:'#0b1211'},
+  pattern:{type:'none'},particles:'bubbles',finish:'ebony',tint:{color:'#000000',strength:0}};
+
+/* ---------- color math ---------- */
+function hex(h){h=String(h||'').trim();if(/^#[0-9a-f]{3}$/i.test(h))h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];return /^#[0-9a-f]{6}$/i.test(h)?h.toLowerCase():null;}
+function rgb(h){h=hex(h)||'#000000';return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function toHex(c){return '#'+c.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16);}).join('');}
+function mix(a,b,t){var x=rgb(a),y=rgb(b);return toHex([x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t]);}
+function lum(h){return rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}).reduce(function(s,v,i){return s+v*[.2126,.7152,.0722][i];},0);}
+function contrast(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function best(on,opts){return opts.slice().sort(function(p,q){return contrast(on,q)-contrast(on,p);})[0];}
+
+/* every token the stylesheet uses, worked out from the five main colors */
+function tokens(c){
+  var bg=hex(c.bg)||HOUSE.colors.bg,ac=hex(c.accent)||HOUSE.colors.accent,tx=hex(c.text)||HOUSE.colors.text,
+      wm=hex(c.warm)||HOUSE.colors.warm,tr=hex(c.trim)||HOUSE.colors.trim,dark=lum(bg)<.3;
+  var t={ink:bg,'ink-2':hex(c.surface)||mix(bg,ac,.05),'ink-3':hex(c.surface2)||mix(bg,ac,.10),teal:ac,'teal-2':hex(c.accent2)||mix(ac,bg,.22),
+    'teal-deep':hex(c.deep)||mix(ac,bg,.72),cream:tx,soft:hex(c.soft)||mix(tx,bg,.16),muted:hex(c.muted)||mix(tx,bg,.36),amber:wm,wood:tr,
+    'on-accent':hex(c.onAccent)||best(ac,[mix(bg,'#000000',.3),'#ffffff',bg,tx])};
+  var out={};for(var k in t){out['--'+k]=t[k];}
+  ['ink','ink-2','ink-3','teal','teal-deep','cream','amber','wood'].forEach(function(k){out['--'+k+'-rgb']=rgb(t[k]).join(',');});
+  out['color-scheme']=dark?'dark':'light';return out;
+}
+
+/* light looks: wood surfaces stay dark, so they get their own light-on-dark set of colors */
+var ZONES='#drawer,.btn-week,.card,.contact-card,.drawer,.ev-nav,.hero,.insp-card,.mh-card,.mh-cart,.mh-co-card,.mh-fab,.nav,.nav.scrolled,.pc,.pl-nomap,.tier,.visit-band,.vz-beyond,.vz-cals a,.vz-card,.vz-day .vz-home,.vz-day article,.vz-partner,footer';
+function lift(c,on,min){var x=c;for(var i=0;i<12&&contrast(x,on)<min;i++)x=mix(x,'#ffffff',.18);return x;}
+function zoneCss(c){
+  var wood='#17110c',tx=lum(c.bg)>.5?c.bg:'#f2ead9';
+  var z=tokens({bg:wood,accent:lift(c.accent,wood,4.2),text:tx,warm:lift(c.warm,wood,4),trim:c.trim,surface:'#1f1711',surface2:'#281e16'});
+  var out=[];for(var k in z){if(k!=='color-scheme')out.push(k+':'+z[k]);}
+  return 'html[data-tone="light"] :is('+ZONES+'){'+out.join(';')+';color:var(--cream)}';
+}
+
+/* ---------- patterns (drawn as SVG so they stay crisp at any size) ---------- */
+function svgUrl(s){return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';}
+var PAT={
+  gingham:function(a,b,u){var s=16*u;return [s,'<rect width="'+s/2+'" height="'+s+'" fill="'+a+'" opacity=".5"/><rect width="'+s+'" height="'+s/2+'" fill="'+a+'" opacity=".5"/>'];},
+  buffalo:function(a,b,u){var s=48*u;return [s,'<rect width="'+s/2+'" height="'+s+'" fill="'+a+'" opacity=".55"/><rect width="'+s+'" height="'+s/2+'" fill="'+a+'" opacity=".55"/><rect width="'+s/2+'" height="'+s/2+'" fill="'+b+'" opacity=".35"/>'];},
+  plaid:function(a,b,u){var s=72*u,k=s/72;function band(x,w,c,o){return '<rect x="'+x*k+'" width="'+w*k+'" height="'+s+'" fill="'+c+'" opacity="'+o+'"/><rect y="'+x*k+'" width="'+s+'" height="'+w*k+'" fill="'+c+'" opacity="'+o+'"/>';}
+    return [s,band(0,26,a,.42)+band(34,4,b,.75)+band(46,2,a,.8)+band(56,10,a,.22)+band(68,2,b,.6)];},
+  shepherds:function(a,b,u){var s=14*u,h=s/2,l='';for(var i=-1;i<=2;i++){l+='<path d="M'+(i*h/2)+' '+h+' l'+h+' '+(-h)+'" stroke="'+a+'" stroke-width="'+(s/14)+'"/>';}
+    return [s,'<rect width="'+h+'" height="'+h+'" fill="'+a+'" opacity=".85"/><g opacity=".7"><svg x="'+h+'" width="'+h+'" height="'+h+'">'+l+'</svg><svg y="'+h+'" width="'+h+'" height="'+h+'" viewBox="0 '+h+' '+h+' '+h+'"><g transform="translate(0 '+h+')">'+l+'</g></svg></g>'];},
+  houndstooth:function(a,b,u){var s=20*u,k=s/8;function P(p){return '<polygon fill="'+a+'" points="'+p.map(function(v){return v*k;}).join(' ')+'"/>';}
+    return [s,P([0,4,4,4,4,8,0,8])+P([4,4,8,0,8,2,6,4])+P([0,2,2,4,0,4])+P([4,6,6,8,4,8])+P([0,8,2,8,0,10])+P([6,4,8,4,8,6])];},
+  herringbone:function(a,b,u){var s=16*u,w=s/2,l='';for(var y=-s;y<=s*2;y+=s/4){l+='<path d="M0 '+(y+w)+' L'+w+' '+y+'" stroke="'+a+'"/><path d="M'+w+' '+y+' L'+s+' '+(y+w)+'" stroke="'+a+'"/>';}
+    return [s,'<g stroke-width="'+(s/16)+'" stroke-linecap="square">'+l+'</g>'];},
+  pinstripe:function(a,b,u){var s=18*u;return [s,'<rect width="'+Math.max(1,s/18)+'" height="'+s+'" fill="'+a+'"/>'];},
+  polka:function(a,b,u){var s=24*u;return [s,'<circle cx="'+s/4+'" cy="'+s/4+'" r="'+s/9+'" fill="'+a+'"/><circle cx="'+s*.75+'" cy="'+s*.75+'" r="'+s/9+'" fill="'+a+'"/>'];},
+  diamonds:function(a,b,u){var s=26*u;return [s,'<polygon points="'+s/2+',0 '+s+','+s/2+' '+s/2+','+s+' 0,'+s/2+'" fill="'+a+'" opacity=".9"/>'];},
+  argyle:function(a,b,u){var s=36*u;return [s,'<polygon points="'+s/2+',0 '+s+','+s/2+' '+s/2+','+s+' 0,'+s/2+'" fill="'+a+'" opacity=".55"/><path d="M0 0L'+s+' '+s+'M'+s+' 0L0 '+s+'" stroke="'+b+'" stroke-width="'+s/36+'" stroke-dasharray="'+s/18+' '+s/18+'"/>'];},
+  hearts:function(a,b,u){var s=30*u,k=s/30;function H(x,y,c){return '<path transform="translate('+x*k+' '+y*k+') scale('+k*.5+')" d="M10 18 C-6 6 4-4 10 4 C16-4 26 6 10 18z" fill="'+c+'"/>';}
+    return [s,H(3,4,a)+H(18,19,b)];},
+  stars:function(a,b,u){var s=34*u,k=s/34;function S(x,y,r,c){var p=[];for(var i=0;i<10;i++){var rr=i%2?r*.42:r,an=Math.PI/2+i*Math.PI/5;p.push((x+Math.cos(an)*rr)*k+','+(y-Math.sin(an)*rr)*k);}return '<polygon points="'+p.join(' ')+'" fill="'+c+'"/>';}
+    return [s,S(8,9,5,a)+S(25,26,4,b)];},
+  snowflakes:function(a,b,u){var s=40*u,k=s/40;function F(x,y,r){var l='';for(var i=0;i<6;i++){var an=i*Math.PI/3;l+='<path d="M'+x*k+' '+y*k+' l'+Math.cos(an)*r*k+' '+Math.sin(an)*r*k+'"/>';}return l;}
+    return [s,'<g stroke="'+a+'" stroke-width="'+k+'" stroke-linecap="round">'+F(10,10,6)+F(30,30,4)+'</g>'];},
+  rainbow:function(a,b,u){var s=48*u,c=['#e63946','#f28c28','#f6d13a','#3fb86b','#3a86ff','#8e5cf7'],r='';c.forEach(function(x,i){r+='<rect y="'+i*s/6+'" width="'+s+'" height="'+s/6+'" fill="'+x+'"/>';});return [s,r];}
+};
+function patternCss(p){
+  if(!p||!PAT[p.type])return null;var u=Math.max(.5,Math.min(3,+p.scale||1)),r=PAT[p.type](hex(p.c1)||'#ffffff',hex(p.c2)||hex(p.c1)||'#ffffff',u),s=r[0];
+  return {url:svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'"><g opacity="'+Math.max(.02,Math.min(1,+p.strength||.12))+'">'+r[1]+'</g></svg>'),size:s+'px '+s+'px'};
+}
+
+/* ---------- apply ---------- */
+var styleEl=null;
+function apply(look){
+  look=look||HOUSE;var c=Object.assign({},HOUSE.colors,look.id==='house'?{}:{soft:null,muted:null,surface:null,surface2:null,accent2:null,deep:null,onAccent:null},look.colors||{});
+  var t=tokens(c);for(var k in t){if(k==='color-scheme')root.style.colorScheme=t[k];else root.style.setProperty(k,t[k]);}
+  var p=patternCss(look.pattern),where=(look.pattern&&look.pattern.where)||[];
+  if(p){root.style.setProperty('--pat',p.url);root.style.setProperty('--pat-size',p.size);root.setAttribute('data-pat',where.join(' '));}
+  else{root.style.removeProperty('--pat');root.removeAttribute('data-pat');}
+  var ti=look.tint||{};root.style.setProperty('--vid-tint',hex(ti.color)||'#000000');root.style.setProperty('--vid-tint-op',String(Math.max(0,Math.min(.8,+ti.strength||0))));
+  root.setAttribute('data-look',look.id||'custom');
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t['--ink']);
+  if(!styleEl){styleEl=document.createElement('style');styleEl.id='wh-look-css';(document.head||root).appendChild(styleEl);}
+  var light=lum(t['--ink'])>=.3;root.setAttribute('data-tone',light?'light':'dark');
+  styleEl.textContent=CSS+(light?'\n'+zoneCss({bg:t['--ink'],accent:t['--teal'],text:t['--cream'],warm:t['--amber'],trim:t['--wood']}):'');
+  window.WH_LOOK=look;
+  try{document.dispatchEvent(new CustomEvent('wh:look',{detail:look}));}catch(e){}
+}
+/* where patterns can show */
+var CSS=[
+ /* background: behind everything, fixed */
+ 'html[data-pat~="bg"] body{background-image:var(--pat);background-size:var(--pat-size);background-attachment:fixed}',
+ /* menu bar */
+ 'html[data-pat~="nav"] .nav::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--pat);background-size:var(--pat-size);z-index:0}',
+ 'html[data-pat~="nav"] .nav-in{position:relative;z-index:1}',
+ /* footer: pattern laid over the wood */
+ 'html[data-pat~="footer"] footer::before{background:var(--pat) 0 0/var(--pat-size),repeating-linear-gradient(90deg,rgba(var(--cream-rgb),.025) 0 2px,transparent 2px 16px),linear-gradient(180deg,rgba(14,12,9,.72),rgba(10,12,11,.84)),var(--oak-tex,none);background-size:var(--pat-size),auto,auto,560px auto}',
+ /* accent bands: the booking band and the Explore Santa Cruz divider */
+ 'html[data-pat~="bands"] .book::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--pat);background-size:var(--pat-size);border-radius:inherit;z-index:0}',
+ 'html[data-pat~="bands"] .book>*{position:relative;z-index:1}',
+ 'html[data-pat~="bands"] .vz-beyond::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--pat);background-size:var(--pat-size);z-index:-1}',
+ /* event cards */
+ 'html[data-pat~="cards"] .ev{isolation:isolate}',
+ 'html[data-pat~="cards"] .ev::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--pat);background-size:var(--pat-size);border-radius:inherit;z-index:-1}',
+ /* header video tint */
+ '.hero-vid::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--vid-tint);mix-blend-mode:color;opacity:var(--vid-tint-op,0)}',
+ '.hero-vid::after{z-index:2}'
+].join('\n');
+
+/* ---------- load: device copy first, then the live look ---------- */
+if(window.WH_LOOK_NOAPPLY){window.WH_LOOKS={HOUSE:HOUSE,patternCss:patternCss,tokens:tokens,contrast:contrast,mix:mix,hex:hex,lum:lum,PATTERNS:Object.keys(PAT)};return;}
+var cached=null;try{cached=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+var preview=/[?&]lookpreview=1/.test(location.search)&&window.parent!==window;
+apply(cached&&cached.look||HOUSE);
+if(preview){
+  window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e.data.type!=='wh-look')return;apply(e.data.look||HOUSE);});
+  try{window.parent.postMessage({type:'wh-look-ready'},location.origin);}catch(e){}
+}else{
+  var go=function(){fetch('/api/theme',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.look)return;var s=JSON.stringify(j.look);if(!cached||JSON.stringify(cached.look)!==s){apply(j.look);}
+    try{localStorage.setItem(KEY,JSON.stringify({look:j.look,at:Date.now()}));}catch(e){}
+  }).catch(function(){});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+}
+window.WH_LOOKS={HOUSE:HOUSE,apply:apply,patternCss:patternCss,tokens:tokens,contrast:contrast,mix:mix,hex:hex,lum:lum,PATTERNS:Object.keys(PAT)};
+})();
+</script>
+<script>
+/* =====================================================================
+   WOODHOUSE SITE DATA
+   This is the one file to edit for everyday changes: hours, menu,
+   taps, contacts, artists and the live cellar connection.
+   Events and blog posts come from Squarespace automatically
+   (see /api); the EVENTS list below is only a fallback.
+   ===================================================================== */
+(function(){
+const t=new Date();
+const iso=dd=>new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()+dd)).toISOString().slice(0,10);
+
+window.WH_DATA={
+
+/* ---- Contacts and links ---- */
+/* ---- Merch: your Shopify store, read through the Headless channel. The public token is meant to live in website code. ---- */
+SHOPIFY:{domain:'woodhouse-gear.myshopify.com',token:'373d173acfe45a6c407dfba1591c8610',api:'2026-07'},
+CONTACT:{
+  phone:'(831) 313-9461',
+  general:'beer@woodhousebrews.com',
+  events:'tara@woodhousebrews.com',
+  booking:'beer@woodhousebrews.com',          /* artists and promoters */
+  address:'119 Madrone St, Santa Cruz, CA 95060'
+},
+LINKS:{
+  tally:'https://tally.so/r/Y5g81W',
+  brochure:'downloads/woodhouse-events-brochure-2026.pdf',
+  pressKit:'downloads/woodhouse-press-kit.pdf',  /* add this file to /downloads to turn the button on */
+  instagram:'https://www.instagram.com/woodhousebrews/',
+  merch:'https://woodhouse-gear.myshopify.com'
+},
+
+/* ---- Hours: index 0 = Sunday. o/c = open/close hour (24h), null = closed ---- */
+HOURS:[
+  {d:'Sun',o:12,c:19},{d:'Mon',o:null,c:null},{d:'Tue',o:13,c:21},{d:'Wed',o:13,c:21},
+  {d:'Thu',o:13,c:21},{d:'Fri',o:13,c:22},{d:'Sat',o:12,c:22}
+],
+
+/* ---- Visit page: partners, beer trail, coffee, music. Each opens a pop-up.
+   n name, a address (city added when it is not Santa Cruz), area, kind, s short line, about longer text, url optional ---- */
+PLACES:{
+ partners:[
+  {n:'Hidden Hills Brewing & Blending',a:'3777 The Barnyard, Ste I-14, Carmel',area:'Carmel · The Barnyard',kind:'Brewing & blending',s:'Fellow brewers and blenders, down the coast in Carmel.',about:'Our fellow brewers and blenders down the coast, pouring from their taproom at The Barnyard in Carmel. Stop in for whatever is on the taplist, ask about private events, and make a day of it on the Monterey Peninsula. Check their site for current hours.',url:'https://www.hiddenhillscarmel.com',ig:'https://www.instagram.com/hiddenhillsbrewblend/'},
+  {n:'Flower Bar Design Studio',a:'511 River St',area:'River St · By appointment',kind:'Florals',s:'Handcrafted florals, wreaths and event design.',about:'Led by Sharon, with more than 20 years of floral design behind her. Handcrafted flowers, wreaths, plant arrangements and subscriptions, plus florals for weddings, corporate events and remembrance services. Same day delivery when you order by noon. Studio visits by appointment.',url:'https://flowerbardesignstudio.com'},
+  {n:'The Haus of Botanica',a:'',area:'Santa Cruz Mountains',kind:'Hair & beauty',s:'Tara Murphy\'s hair studio: color, balayage, bridal styling and scalp health.',about:'The hair studio of Tara Murphy, up in the Santa Cruz mountains. Tara does transformative hair care: balayage, highlights, all over color, glazes and toners, blowouts, bridal and updo styling and braids, with Olaplex and K18 treatments. She also offers scalp health consultations and hair loss treatments, plus tooth gems. Book with Tara through her site.',url:'https://www.thehausofbotanica.com/hair',ig:'https://www.instagram.com/thehausofbotanica/'},
+  {n:'Yayah Designs',a:'',area:'Santa Cruz',kind:'Design',s:'Design by Yayah.',about:'A Santa Cruz designer and longtime Woodhouse collaborator. See the work at yayahdesigns.com.',url:'https://yayahdesigns.com',ig:'https://www.instagram.com/yayahdesigns/'},
+  {n:'Gut Designs',a:'511 River St',area:'River St',kind:'Design',s:'Branding, painting, illustration and product design.',about:'A design studio working across branding, painting, illustration, product design and publishing.',url:'https://www.gutdesigns.com',ig:'https://www.instagram.com/gutdesigns/'},
+  {n:'Cienna Newett',a:'',area:'Day 2 Design · Bay Area',kind:'Brand & motion design',s:'Brand identity, motion and 3D for founders and small businesses.',about:'A brand and motion designer whose end credits have run on more than 300 Warner Bros. Animation episodes. Through her studio, Day 2 Design, she builds brand identities, logos and packaging, launch animations, 3D product renders, and Framer and Shopify sites for founders and small businesses, often in focused three week brand sprints. She also leads hands-on creative workshops for creatives and small business owners.',url:'https://ciennanewett.com',ig:'https://www.instagram.com/2day.day2/'},
+  {n:'Imprint Productions',a:'511 River St',area:'River St',kind:'Records & apparel',s:'Hip-hop record releases, production, apparel and accessories.',about:'DJ Kraeon\'s company, rooted in hip-hop. Imprint Productions puts out record releases for hip-hop artists and offers music production, plus apparel and accessories for artists, crews and brands who want their name on something real.',ig:'https://www.instagram.com/djkraeon/'},
+  {n:'Living Swell Kombucha',a:'',area:'Santa Cruz',kind:'Kombucha',s:'Farm to bottle kombucha, brewed in small batches.',about:'Small batch kombucha started in 2021 by Santa Cruz moms Sophie Slosberg and Summer Torrez. It is 100% kombucha, made with local, organic fruit and herbs, and you will find it at local farmers markets and on tap around town.',url:'https://livingswellkombucha.com'}
+ ],
+ beer:[
+  {g:'In Santa Cruz',items:[
+   {n:'Humble Sea Brewing Co.',a:'820 Swift St',area:'Westside',s:'Hazy IPAs, lagers and a beer garden',about:'One of the best known names in California craft beer, with a big Westside taproom and garden, hazy IPAs, crisp lagers and a long list of collaborations.'},
+   {n:'Santa Cruz Mountain Brewing',a:'402 Ingalls St, Suite 27',area:'Westside',s:'Organic, local ingredients, big patio',about:'A Westside original known for organic beers made with local ingredients, in the Ingalls Street food and drink courtyard.'},
+   {n:'Private Press Brewing',a:'334 C Ingalls St',area:'Westside',s:'Barrel aged, strong and dark',about:'Small, serious and barrel focused: imperial stouts, barleywines and blends worth sipping slowly.'},
+   {n:'Shanty Shack Brewing',a:'138 Fern St',area:'Harvey West',s:'IPAs, sours, live music',about:'A neighborhood brewery just up the road from us in Harvey West, pouring IPAs and sours with live music on the calendar.'},
+   {n:'Sante Adairius Rustic Ales',a:'1315 Water St',area:'Eastside',s:'Rustic farmhouse ales and pizza',about:'The Santa Cruz outpost of one of the country\'s most respected farmhouse and saison breweries.'},
+   {n:'Gilman Brewing',a:'817 Soquel Ave',area:'Midtown',s:'Award winning IPAs, in Midtown',about:'A Berkeley born brewery with more than 30 competition medals, now pouring in Midtown Santa Cruz on Soquel Avenue.'},
+   {n:'Beer Run',a:'Soquel Ave',area:'Midtown · Coming soon',s:'Beer garden and bottle shop, coming to Midtown',about:'The sibling of Beer Thirty and Beer Mule, coming to Midtown on Soquel Avenue: a beer garden and bottle shop with dozens of drafts and craft hot dogs.'},
+   {n:'Lúpulo Craft Beer House',a:'233 Cathcart St',area:'Downtown',s:'Rotating taps from everywhere',about:'Downtown\'s craft beer house, with a rotating draft list and food.'},
+   {n:'Balefire Brewing',a:'2-1517 East Cliff Dr',area:'Live Oak',s:'IPAs and English ales',about:'A small brewery near the harbor in Live Oak.'}
+  ]},
+  {g:'Mid county',items:[
+   {n:'Sante Adairius Rustic Ales',a:'103 Kennedy Dr, Capitola',area:'Capitola',s:'The original brewery and tasting rooms',about:'Where Sante Adairius started, with tasting rooms for their farmhouse ales and barrel projects.'},
+   {n:'Discretion Brewing',a:'2703 41st Ave, Soquel',area:'Soquel',s:'Hop forward beers and a full kitchen',about:'A Soquel brewpub with a full kitchen and a wide range of beers.'},
+   {n:'Beer Thirty',a:'2504 S Main St, Soquel',area:'Soquel',s:'Bottle shop and pour house',about:'A bottle shop and pour house with a big rotating tap list and a garden.'},
+   {n:'Other Brother Beer Co. Taproom',a:'10 Parade St, Suite B, Aptos',area:'Aptos Village',s:'Seaside\'s Other Brother, now in Aptos',about:'The Aptos Village taproom of Seaside\'s award winning Other Brother Beer Co., with 22 taps and a short menu of sandwiches and shareable plates.'}
+  ]},
+  {g:'North county',items:[
+   {n:'Steel Bonnet Brewing',a:'20 Victor Square, Scotts Valley',area:'Scotts Valley',s:'British and American ales, pub style',about:'A pub style brewery in Scotts Valley pouring British and American ales.'},
+   {n:'Laughing Monk Brewing',a:'262 Mount Hermon Rd, Scotts Valley',area:'Scotts Valley',s:'Brewery and gastropub',about:'A big Scotts Valley brewery and gastropub with indoor and outdoor space and a long bar.'}
+  ]},
+  {g:'South county',items:[
+   {n:'Buena Vista Brewing Co.',a:'65 Hangar Way, Watsonville',area:'Watsonville',s:'Family owned, Latin culture meets craft beer',about:'A family owned brewery and taproom that grew out of weekly recipe nights with family and friends. Their dream, in their words: uniting Latin culture and craft beer.'},
+   {n:'Corralitos Brewing Co.',a:'2536 Freedom Blvd, Watsonville',area:'Watsonville',s:'In a former apple packing shed',about:'A brewery in an old apple packing shed in the farmland outside Watsonville.'},
+   {n:'Fruition Brewing',a:'918 E Lake Ave, Watsonville',area:'Watsonville',s:'Lagers, sours and barrel aged beer',about:'A Watsonville brewery known for fruit forward sours, lagers and barrel aged beer.'},
+   {n:'Beer Mule',a:'45 Aviation Way, Watsonville',area:'Watsonville',s:'Bottle shop, pour house and kitchen',about:'A craft beer bar with rotating beers and ciders on tap, a bottle shop and a kitchen.'}
+  ]}
+ ],
+ coffee:[
+  {n:'Mariposa Coffee Bar',a:'1010 Pacific Ave',area:'Downtown',s:'Cuban and Vietnamese coffee, all vegetarian',about:'Founded by Chelsea and Tram, drawing on their Cuban and Vietnamese roots, with an all vegetarian menu and a slow, communal vibe.'},
+  {n:'Junkhead Vintage',a:'Portola Dr',area:'Pleasure Point',s:'Coffee and vintage clothing',about:'Coffee and vintage clothing under one roof.'},
+  {n:'Cafe Delmarette',a:'1126 Pacific Ave',area:'Downtown',s:'House roasted coffee and a from scratch deli',about:'A downtown café and deli that roasts its own coffee and makes its scones, sandwiches, salads and sweets in house with local ingredients.'},
+  {n:'Coffee Conspiracy Co.',a:'1855 41st Ave, Capitola',area:'Capitola',s:'Roasts its own, questions everything',about:'A roaster with rotating single origins, organic house made syrups and contrarian branding. They also run coffee backstage for big name tours.'},
+  {n:'Alta Organic Coffee',a:'2712 Mission St Ext',area:'Westside',s:'The county\'s certified organic roaster, since 1987',about:'Founded by Patti Spooner in 1987 and now run by the next generation, Alta is the only certified organic coffee company in the county. Dark and medium roasts from a vintage air roaster, at a Westside café across from the Wrigley Building.'},
+  {n:'Verve Coffee Roasters',a:'1540 Pacific Ave',area:'Downtown',s:'Santa Cruz born roaster, light filled café',about:'The Santa Cruz roaster that went worldwide, with a big, bright café in the heart of downtown.'},
+  {n:'11th Hour Coffee',a:'402 Ingalls St',area:'Westside',s:'Coffee and tea house, community nights',about:'A Westside coffee and tea house on Ingalls Street that hosts evening community events and seasonal drinks.'},
+  {n:'Cat & Cloud Coffee',a:'3600 Portola Dr',area:'Pleasure Point',s:'Creative local roaster',about:'A local roaster with an artsy streak, known for its mocha and breakfast burrito.'},
+  {n:'Lulu Carpenter\'s',a:'1545 Pacific Ave',area:'Downtown',s:'A downtown classic',about:'A longtime downtown coffeehouse on Pacific Avenue.'}
+ ],
+ music:[
+  {n:'The Catalyst',a:'1011 Pacific Ave',area:'Downtown',kind:'Club',s:'Touring and local acts in every genre',about:'The classic Santa Cruz club, with touring and local acts in every genre.'},
+  {n:'Moe\'s Alley',a:'1535 Commercial Way',area:'Eastside',kind:'Club',s:'Blues, roots, reggae, funk and more',about:'A beloved Eastside club for blues, roots, reggae, funk and more.'},
+  {n:'Kuumbwa Jazz Center',a:'320 Cedar St',area:'Downtown',kind:'Jazz',s:'A nationally respected jazz room',about:'A nationally respected jazz room downtown.'},
+  {n:'Rio Theatre',a:'1205 Soquel Ave',area:'Midtown',kind:'Theater',s:'Concerts and films',about:'A restored single screen theater hosting concerts and films.'},
+  {n:'The Crepe Place',a:'1134 Soquel Ave',area:'Midtown',kind:'Room',s:'Small, loud and loved',about:'A small, loud and much loved music room.'},
+  {n:'The Hotel',a:'1003 Cedar St',area:'Downtown',kind:'Bar',s:'Music and DJs downtown, formerly the Red Room',about:'The downtown bar long known as the Red Room, now called the Hotel, with music and DJs.'},
+  {n:'Santa Cruz Civic Auditorium',a:'307 Church St',area:'Downtown',kind:'Hall',s:'The big downtown stage',about:'The big downtown stage for touring headliners.'},
+  {n:'Felton Music Hall',a:'6275 Hwy 9, Felton',area:'Felton',kind:'Hall',s:'Up in the redwoods',about:'A music hall up in the redwoods, worth the drive.'}
+ ]
+},
+
+/* ---- Food menu ---- [name, price, description, tag] ---- */
+MENU:{
+ small:[
+  ['Homemade Pretzel','$10','A freshly baked, golden sourdough pretzel served warm with house beer cheese or brown mustard.'],
+  ['Pão de Queijo (5)','$10','Brazilian style cheese bread. Crisp outside, pillowy inside, delicately savory.','GF'],
+  ['Beet Hummus','$10','Silky garbanzo hummus infused with roasted beets, with warm pita and crisp veggies.','Vegan'],
+  ['Jalapeño Hummus','$10','Silky garbanzo hummus with a spicy kick, with warm pita and crisp veggies.','Vegan'],
+  ['Sausage Roll (3)','$10','Seasoned sausage hand rolled in flaky puff pastry, with house mustard.'],
+  ['Veggie Empanada','$7','Baked pastry filled with potato, carrot and peas. Dancing fuel.'],
+  ['Chicken Empanada','$7','Juicy marinated chicken and gooey cheese in a hearty baked pie.'],
+  ["Kid's Quesadilla",'$5','Flour tortilla with jack and cheddar for our little guests. Add chicken for a little extra.']
+ ],
+ salads:[
+  ['Caesar','$12','Crisp romaine tossed in our house dressing, shaved parmesan and artisanal croutons.'],
+  ['Greek','$12','Spring greens, red onion, kalamata olives, feta and cucumber with a light Mediterranean dressing.','GF'],
+  ['Beet','$12','Spring greens, tangy goat cheese and candied walnuts with a delicate citrus vinaigrette.','GF']
+ ],
+ flat:[
+  ['Woodhouse','$16','The signature. Pepperoni, earthy mushrooms and zesty banana peppers.'],
+  ['Chicken Pesto','$16','Slow roasted chicken, melted mozzarella and house basil pesto, finished with fresh basil.'],
+  ['Pepperoni','$16','Crispy pepperoni over bubbling mozzarella with a drizzle of hot honey.'],
+  ['Margherita','$16','Creamy mozzarella and fragrant fresh basil. Simple at its best.','Veg'],
+  ['Veggie','$16','Bell peppers, marinated artichoke, mushroom and pineapple.'],
+  ['Carnitas','$18','Slow roasted carnitas with house chipotle salsa. New, and already a favorite.']
+ ]
+},
+
+/* ---- Drinks: live from Square via /api/taps (what actually sold in the last 7 days).
+        This snapshot is only shown if Square can't be reached. Snapshot taken Nov 5, 2026. ---- */
+/* which group a drink belongs in, whatever Square's category says (lowercase name: group key) */
+TAP_GROUP_FIX:{'slippery slope':'house','black lager':'guest'},
+TAPS_SNAPSHOT:{updated:'2026-11-05',groups:[
+  {key:'house',label:'Woodhouse Beer',items:[
+    {name:'Egyptian Cotton',desc:'Hazy IPA · 6.1% ABV · Cashmere, Idaho 7, Azacca, Citra, Mosaic',abv:6.1,style:'Hazy IPA',color:'#12BF94',sizes:[['Pint (16oz)',900],['Tulip (12oz)',700],['Taster (5oz)',300],['Crowler (32oz)',1700]]},
+    {name:'Better Late',desc:'',style:'House beer',color:'#FFBF00',sizes:[['Pint (16oz)',800],['Tulip (12oz)',600],['Taster (5oz)',300],['4 Pack',2500]]},
+    {name:'Herringbone',desc:'Pale Ale · 5.8% ABV · Mosaic, Simcoe, Citra',abv:5.8,style:'Pale Ale',color:'#2693FF',sizes:[['Pint (16oz)',900],['Tulip (12oz)',600],['Taster (5oz)',300]]},
+    {name:'Dark & Ominous Tones',desc:'Milk Stout · 7.5% ABV',abv:7.5,style:'Milk Stout',color:'#593C00',sizes:[['Pint (16oz)',700],['Tulip (12oz)',600],['Taster (5oz)',300],['Crowler (32oz)',1200]]},
+    {name:'Framboise',desc:'',style:'Raspberry',color:'#990838',sizes:[['Tulip (12oz)',800],['Taster (5oz)',400],['Bottle',1500]]}
+  ]},
+  {key:'guest',label:'Guest Taps',items:[
+    {name:'Slippery Slope',desc:'',style:'House beer',color:'#12BF94',sizes:[['Pint (16oz)',900]]},
+    {name:'Black Lager',desc:'',style:'Guest beer',color:'#2b1a10',sizes:[['Pint (16oz)',900]]}
+  ]},
+  {key:'spritz',label:'Spritzes & Seltzers',items:[
+    {name:'Lemoncello Spritz',desc:'',color:'#FFBF00',sizes:[['Tulip (12oz)',1000],['Taster (5oz)',500]]},
+    {name:'Negroni Spritz',desc:'',color:'#F25B3D',sizes:[['Tulip (12oz)',1000],['Taster (5oz)',500]]},
+    {name:'Pineapple Seltzer',desc:'',color:'#FF9F40',sizes:[['Tulip (12oz)',1000],['Taster (5oz)',500]]}
+  ]},
+  {key:'cider',label:'Cider',items:[{name:'Scrumpy Draft',desc:'Local cider on draft',color:'#FF9F40',sizes:[['12oz',1000]]}]},
+  {key:'wine',label:'Wine',items:[{name:'Red, White & Rosé',desc:'By the glass',color:'#B21212',sizes:[['Glass',1000]]}]},
+  {key:'na',label:'Non-Alcoholic',items:[{name:'Athletic NA Beer, Living Swell, Probiotic Soda & Sodas',desc:'Zero proof, full flavor',color:'#2693FF',sizes:[]}]}
+]},
+ARCHIVE:[
+  ['Depth of Field','Hazy IPA · Cashmere, Simcoe, Motueka','6.7%'],
+  ['Fractal Patterns','International Pale Ale · Citra, Galaxy, Mosaic','6.4%'],
+  ['Straight & Narrow','West Coast IPA · Simcoe, Citra, Idaho 7','7.2%'],
+  ['Organic Geometry','West Coast Double IPA','8%'],
+  ['I Could Care Less','English Mild · Maris Otter, Saaz, Simcoe','4.5%'],
+  ['Be Nice','Mixed fermentation Brett table beer','3.6%'],
+  ['Persistence','Mixed fermentation · Raspberry','5%'],
+  ['Moonless Midnight','Porter · Simcoe, Mosaic','7.1%'],
+  ['Superblume','Session IPA · band collab','5%']
+],
+
+/* ---- Bar packages for private events (from the brochure, pricing on request) ---- */
+BAR_PACKAGES:[
+  {name:'Classic Open Bar',mark:1,lede:'Up to three hours of unlimited beverage service.',items:['Three Woodhouse craft beers: pale ale, IPA and light beer','Chardonnay and Pinot Noir','Hard seltzer','All standard non-alcoholic beverages','Professional bar setup and breakdown']},
+  {name:'Select Open Bar',mark:2,lede:'Everything in Classic, with a few signature touches.',items:['Everything in the Classic Open Bar','One cider selection','A signature cocktail made for your event','A signature mocktail made for your event','Professional bar setup and breakdown']},
+  {name:'Your Way',mark:3,lede:'Flexible options when an open bar isn\'t the right fit.',items:['Guests pay: individual purchases','Drink tickets purchased in advance','Hosted tab with an agreed spending limit','Food and beverage minimum agreed in advance','Extra hours arranged ahead of time']}
+],
+
+/* ---- Make it yours galleries (events page). [image, caption] ---- */
+GALLERIES:{
+  dinners:{title:'Seated dinners & receptions',imgs:[['img/lantern-hall.jpg','The Hall set for a catered reception'],['img/gallery-room.jpg','Long tables in the Gallery'],['img/patio-deck.jpg','Candlelit tables on the deck'],['img/patio-dusk.jpg','The patio at dusk']]},
+  music:{title:'Live bands, DJs & dancing',imgs:[['img/crowd.jpg','KRS-One on the patio'],['img/indoor.jpg','A DJ set inside'],['img/stage.jpg','Live on the outdoor stage'],['img/stage-night.jpg','The stage lit for the night']]},
+  stage:{title:'Stage performances & speeches',imgs:[['img/stage-night.jpg','The outdoor stage'],['img/stage.jpg','Behind the kit'],['img/crowd.jpg','A full patio facing the stage']]},
+  present:{title:'Presentations & projection',imgs:[['img/indoor.jpg','The video wall inside'],['img/gallery-room.jpg','The Gallery set for a meeting'],['img/purple-room.jpg','Lights down for a show']]},
+  food:{title:'Custom catering & hosted bars',imgs:[['img/ribs.jpg','Smoked ribs'],['img/lantern-hall.jpg','Buffet service'],['img/wings.jpg','Wings and a hazy'],['img/cater-2.jpg','Coastal ceviche'],['img/cater-1.jpg','Hummus and empanadas'],['img/cater-3.jpg','Flatbreads'],['img/cater-4.jpg','Sourdough pretzel'],['img/pints.jpg','Woodhouse pints']]},
+  decor:{title:'Rentals, florals & entertainment',imgs:[['img/lantern-hall.jpg','Lanterns, ferns and florals'],['img/patio-deck.jpg','String lights and a disco ball'],['img/outdoor-bar.jpg','The outdoor bar rail'],['img/purple-room.jpg','Custom lighting']]}
+},
+
+/* ---- Live cellar: the brewing app's Supabase (see cellar-setup.sql). Empty = preview data. ---- */
+/* Live cellar. endpoint = the brewing app's public tank feed (Woodhouse Weekly at woodhouseupdates.com).
+   It returns the same tanks the app's 3D view uses: [{id,kind,cap,beer,style,status,vol,srm}, ...].
+   (url + anonKey is the older direct-to-Supabase option; leave blank when using the endpoint.) */
+CELLAR_SOURCE:{endpoint:'https://www.woodhouseupdates.com/api/public-cellar',url:'',anonKey:'',view:'public_cellar',refreshMinutes:5},
+CELLAR_LAYOUT:[
+  /* brewhouse (on the platform) */
+  {code:'HLT',kind:'hlt',bbl:10,x:-250,z:40,label:'Hot liquor'},
+  {code:'MLT',kind:'mlt',bbl:10,x:-268,z:-20,label:'Mash / lauter'},
+  {code:'BK',kind:'bk',bbl:10,x:-205,z:-58,label:'Kettle / whirlpool'},
+  /* fermenters */
+  {code:'FV1',kind:'fv',bbl:10,x:-10,z:-190},
+  {code:'FV2',kind:'fv',bbl:10,x:30,z:-148},
+  {code:'FV3',kind:'fv',bbl:10,x:72,z:-106},
+  {code:'FV4',kind:'fv',bbl:20,x:138,z:-40},
+  {code:'FV5',kind:'fv',bbl:2,x:-60,z:196},
+  {code:'FV6',kind:'fv',bbl:2,x:0,z:178},
+  /* brites */
+  {code:'BT1',kind:'bt',bbl:20,x:-40,z:20},
+  {code:'BT2',kind:'bt',bbl:7,x:-150,z:86},
+  {code:'BT3',kind:'bt',bbl:7,x:-120,z:120},
+  {code:'BT4',kind:'bt',bbl:7,x:-90,z:154},
+  /* barrels: 12 in two racks, two high */
+  {code:'B1',kind:'barrel',bbl:1.9,rack:0,slot:0},{code:'B2',kind:'barrel',bbl:1.9,rack:0,slot:1},{code:'B3',kind:'barrel',bbl:1.9,rack:0,slot:2},
+  {code:'B4',kind:'barrel',bbl:1.9,rack:0,slot:3},{code:'B5',kind:'barrel',bbl:1.9,rack:0,slot:4},{code:'B6',kind:'barrel',bbl:1.9,rack:0,slot:5},
+  {code:'B7',kind:'barrel',bbl:1.9,rack:1,slot:0},{code:'B8',kind:'barrel',bbl:1.9,rack:1,slot:1},{code:'B9',kind:'barrel',bbl:1.9,rack:1,slot:2},
+  {code:'B10',kind:'barrel',bbl:1.9,rack:1,slot:3},{code:'B11',kind:'barrel',bbl:1.9,rack:1,slot:4},{code:'B12',kind:'barrel',bbl:1.9,rack:1,slot:5}
+],
+/* Preview only. Live data comes from the brewing app (see cellar-setup.sql).
+   status: brewing | fermenting | conditioning | cold_crash | carbonating | ready | serving | aging | empty */
+CELLAR_PREVIEW:[
+  {tank_code:'HLT',status:'empty'},{tank_code:'MLT',status:'empty'},{tank_code:'BK',status:'empty'},
+  {tank_code:'FV1',beer_name:'West Coast IPA',style:'West Coast IPA',status:'fermenting',volume_bbl:9.6,batch:'3',day:4,og:1.064,sg:1.030,fg_target:1.010,yeast:'Chico',ready_on:iso(12),readings:[[iso(-4),1.064],[iso(-3),1.055],[iso(-2),1.044],[iso(-1),1.036],[iso(0),1.030]]},
+  {tank_code:'FV2',beer_name:'Egyptian Cotton',style:'Hazy IPA',status:'conditioning',volume_bbl:9.4,batch:'2',day:13,og:1.062,sg:1.015,fg_target:1.015,yeast:'London Ale III',ready_on:iso(2),readings:[[iso(-13),1.062],[iso(-11),1.040],[iso(-9),1.022],[iso(-6),1.016],[iso(0),1.015]]},
+  {tank_code:'FV3',beer_name:'West Coast IPA',style:'West Coast IPA',status:'cold_crash',volume_bbl:9.5,batch:'4',day:15,og:1.064,sg:1.011,fg_target:1.010,yeast:'Chico',ready_on:iso(3),readings:[[iso(-15),1.064],[iso(-12),1.034],[iso(-8),1.014],[iso(0),1.011]]},
+  {tank_code:'FV4',beer_name:'Pilsner',style:'German Pils',status:'fermenting',volume_bbl:13,batch:'1',day:6,og:1.047,sg:1.047,fg_target:1.010,yeast:'34/70',ready_on:'',readings:[[iso(-6),1.047]]},
+  {tank_code:'FV5',status:'empty'},
+  {tank_code:'FV6',beer_name:'Kir Royale',style:'Mixed fermentation',status:'aging',volume_bbl:1.4,batch:'P7',day:40,og:1.050,sg:1.004,yeast:'House culture'},
+  {tank_code:'BT1',status:'empty'},
+  {tank_code:'BT2',beer_name:'Still Life In Gold',style:'Golden Ale',status:'serving',volume_bbl:4.2,batch:'5'},
+  {tank_code:'BT3',status:'empty',next_beer:'Radler'},
+  {tank_code:'BT4',status:'empty',next_beer:'Wit'},
+  {tank_code:'B1',beer_name:'Dark & Ominous Tones',style:'Barrel aged milk stout',status:'aging',volume_bbl:1.9},
+  {tank_code:'B2',beer_name:'Dark & Ominous Tones',style:'Barrel aged milk stout',status:'aging',volume_bbl:1.9},
+  {tank_code:'B3',beer_name:'Framboise',style:'Mixed fermentation · raspberry',status:'aging',volume_bbl:1.9},
+  {tank_code:'B4',beer_name:'Framboise',style:'Mixed fermentation · raspberry',status:'aging',volume_bbl:1.9},
+  {tank_code:'B7',beer_name:'Persistence',style:'Mixed fermentation',status:'aging',volume_bbl:1.9}
+],
+
+/* ---- Fallback events (used only if Squarespace can't be reached). Times are Pacific. ---- */
+/* Ticket links you want to force on an event (title must match). Squarespace "Tickets" links are picked up automatically. */
+TICKETS:{
+  'Foster Andersen Benefit':'https://www.eventbrite.com/e/benefit-for-foster-anderson-the-executive-director-of-shared-adventures-tickets-2003041624419',
+  'Horse Feathers':'https://www.eventbrite.com/e/horse-feathers-tickets-1993861278758'
+},
+EVENTS:[
+  {date:'2026-11-05',start:'19:00',end:'22:00',title:'Camellia Boutros Band & Flat SUN Society',tags:['Live music'],
+   excerpt:'Arab experimentalism on the electric oud guitar, then six friends from Big Sur and Santa Cruz with polyrhythmic psych rock.',
+   body:"Camellia Boutros is a Lebanese Palestinian multi-instrumentalist, composer and cultural worker based in San Francisco. A performer and improviser on trumpet, oud and electric bass, she developed a fretless 12-string electric guitar, the \"electric oud-guitar,\" to explore her own brand of Arab experimentalism. Her music, rooted in Arabic Maqam and the Bay Area sound, blends rock, folk, jazz, hip-hop and psychedelia and defies genre.\n\nShe has performed at Stern Grove, Yerba Buena Gardens, SF Jazz, The Independent, The New Parish, The Regency Ballroom, The Chapel and many more of the Bay Area's most beloved venues.\n\nFlat Sun Society is six friends from Big Sur and Santa Cruz carving a new niche of psychedelic rock with polyrhythms, ethereal vocals and guitar improvisation. Their songs become journeys full of momentous energy, and their audiences dance fluidly and ecstatically. flatsun.net"},
+  {date:'2026-11-06',start:'19:00',end:'22:00',title:'Los Pendejos Imbeciles Band',tags:['Live music'],
+   excerpt:'Friday night, live on the Woodhouse stage.',body:'Friday night, live on the Woodhouse stage. Grab a pint, grab some friends and settle in for a night of live music.'},
+  {date:'2026-11-07',start:'18:30',end:'21:30',title:'Puffball Collective',tags:['Live music'],
+   excerpt:'Funky Americana dance jams with members of the Banana Slug String Band, Rosebud and Velour.',
+   body:"Funky Americana dance jams, happy feet, spirit lifting revelry.\n\nThe Puffball Collective features Doug Dirt (The Banana Slug String Band, Slugs and Roses), Lachlann Kane (Rosebud, D.B. Walker, Edge of the West Band), Marc Sveen (Velour), Paul Garcia (Banana Slug String Band, Brotherhood of Freaks), Freddie Rodriguez (Rosebud, Redwood Express), David Hunt Cameron (Fat Grass Corduroy) and a collective collection of talented musical merry makers."},
+  {date:'2026-11-18',start:'17:00',end:'21:00',title:'Foster Andersen Benefit',tags:['Community'],
+   excerpt:'A community benefit night. Come out, raise a glass and show up for one of our own.',body:'A community benefit night at Woodhouse. Come out, raise a glass and show up for one of our own.'},
+  {date:'2026-11-28',start:'19:00',end:'22:00',title:'China Cats',tags:['Live music','Ticketed'],
+   excerpt:'The premier Grateful Dead tribute in Santa Cruz and the Bay Area, playing the Dead since 2010. $25 at the door.',
+   body:"The China Cats are the premier Grateful Dead tribute band in Santa Cruz and the San Francisco Bay Area, performing the music of the Grateful Dead since 2010.\n\nMatt Hartle, lead guitar and vocals. Scott Cooper, rhythm guitar and vocals. Steve Sofranko, keyboards and vocals. Roger Sideman, bass and vocals. Michael Owens, drums.\n\nThey've shared the stage with guests including Donna Jean Godchaux, Melvin Seals and many more.\n\n$25 at the door."},
+  {date:'2026-12-04',start:'19:00',end:'22:00',title:"1970's Rock Revue",tags:['Live music'],
+   excerpt:'Original arrangements of Rush, Genesis, Mahavishnu, Return to Forever and more 1970s jazz rock and prog.',
+   body:"If you wish the era of 1970s jazz-rock and progressive rock never ended, this is the band for you. Joshua Cedar transcribed and charted some of the most amazing, and insanely difficult, music of the era, then found local touring and studio musicians who can play it.\n\nExpect original instrumental arrangements celebrating Rush, Genesis, Emerson, Lake and Palmer, the Dregs, Jeff Beck, Jean-Luc Ponty, Bruford, Mahavishnu Orchestra, Return to Forever, Gentle Giant, King Crimson, Jethro Tull and even a medley of progressive Led Zeppelin."},
+  {date:'2026-12-06',start:'17:00',end:'20:00',title:'Horse Feathers',tags:['Live music','Ticketed'],
+   excerpt:'Two decades of intimate, cinematic chamber folk from the Pacific Northwest. The kind of night that makes a room go still.',
+   tickets:'https://www.eventbrite.com/e/horse-feathers-tickets-1993861278758',
+   body:"There are bands you listen to, and then there are bands you experience.\n\nHorse Feathers has spent nearly two decades crafting songs that are intimate, cinematic and quietly unforgettable. Rooted in the Pacific Northwest, their sound weaves together folk, chamber music and haunting harmonies into something that feels both timeless and deeply human.\n\nIf you love the kind of music that makes a room go still before the applause, this is a night you won't want to miss."}
+],
+
+/* ---- House News fallback (used only if the Squarespace blog can't be reached) ---- */
+NEWS:[
+  {title:"Why we're called Blending & Brewing",image:'img/pints.jpg',
+   excerpt:'Blending and brewing community and positive relationships. Blending and brewing cultural backgrounds. And yes, the beer.',
+   body:"For anyone who has ever asked about the name of our brewery:\n\nBlending and brewing community and positive relationships.\n\nBlending and brewing cultural backgrounds and enriching each other through them.\n\nAnd blending and brewing beer: classic technique, barrels, mixed cultures and a lot of curiosity. Every piece fits."},
+  {title:'The hippest hangout in Santa Cruz',image:'img/stage.jpg',
+   excerpt:'We hosted the Nexties and took home the award for the hippest hangout spot in town. It means the world to us.',
+   body:"We were beyond excited to host the Nexties, and honored that Woodhouse won the award for the hippest hangout spot in Santa Cruz.\n\nThis means the world to us. We've worked tirelessly to build a place where everyone feels welcome, and the award belongs to every regular, artist, maker and friend who shows up. We even brewed a Nexties Hazy IPA for the occasion."},
+  {title:'Jam Session: a band and brewery collab',image:'img/cheers.jpg',
+   excerpt:'Superblume and Woodhouse brewed an IPA with the Berkeley Superbloom yeast strain and released it on show night.',
+   body:"Superblume and Woodhouse teamed up on a band and brew collaboration: Jam Session IPA, brewed with the Berkeley Superbloom yeast strain and hopped with Citra and Mosaic.\n\nWe released four packs the same night the band took our stage. Music and beer, made together."}
+],
+
+/* ---- Cultural event types (Calendar ticker) ---- */
+CULTURE:['Afrobeats','Reggae & Dancehall','Hip-Hop','Latin Nights','Line Dancing','Square Dancing','Grateful Dead Tributes','Jazz','Bluegrass & Americana',
+  'Psych Rock','Arab Experimental','Chamber Folk','Prog & Jazz Rock','Comedy','Figure Drawing','Art Shows','Makers Markets','Cultural Festivals','Community Benefits','DJ Nights'],
+
+/* ---- Artists and series we have hosted (Calendar page wall). Add freely. ---- */
+ARTISTS:[
+  'KRS-One','Devin The Dude','Horse Feathers','China Cats','Slow Gherkin','MU330','Honor System','Shinobu',
+  'A Tribute to Sly & The Family Stone','Natalie Cressman','Camellia Boutros','Flat Sun Society','Puffball Collective',
+  'BLVK H3RO & The 3Peat Band','Selecta 7','Kava Jah & The Remedy','Afrobeats Nite with DJ Monk Earl','Bongo Sidibe',
+  'Clan Dyken','The Jamissaries','Anthony Arya','Superblume','Velour','Grateful Dads','Free Elements','Free to Be',
+  'SOLCIRCLE','Mick Adams','Brian Fitzgerald Jazz Trio','Casanostra','Edge of the West','Lemongrass ft. Taylor Rae',
+  'Tokyo Hot Tub','DizzAster','Marli Moves','Novolunie','Los Pendejos Imbeciles','1970s Rock Revue','Rudi B',
+  'Santa Cruz Comedy Festival','Surf City Line Dancing','Santa Cruz Square Dance','BeTV Presents','Mi Gente Fest','The Nexties'
+]
+};
+})();
+
+</script>
+<script>
+(function(){
+const D=window.WH_DATA||{},L=D.CELLAR_LAYOUT||[],byCode={};L.forEach(t=>byCode[t.code]=t);
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST=[['brewing','Brewing'],['fermenting','Fermenting'],['conditioning','Conditioning'],['cold_crash','Cold crash'],['carbonating','Carbonating'],['ready','Ready'],['serving','Serving'],['aging','Aging'],['empty','Empty']];
+const STC={brewing:'#e3a95c',fermenting:'#e3a95c',conditioning:'#89d8d0',cold_crash:'#8fb7ff',carbonating:'#b9a7ff',ready:'#9be38f',serving:'#9be38f',aging:'#c9976b',empty:'#5b6b68'};
+const GROUPS=[['Brewhouse',t=>['hlt','mlt','bk'].includes(t.kind)],['Fermenters',t=>t.kind==='fv'],['Brite tanks',t=>t.kind==='bt'],['Barrels',t=>t.kind==='barrel']];
+const srmHex=s=>{s=Math.max(1,Math.min(40,+s||5));const t=[[1,'#f3f993'],[2,'#f5f75c'],[3,'#f6f513'],[4,'#eae615'],[5,'#e0d01b'],[6,'#d5bc26'],[8,'#c1963c'],[10,'#b26033'],[13,'#a13e1f'],[17,'#7e1f12'],[20,'#5d341a'],[24,'#4a2727'],[30,'#361f1b'],[40,'#1f1512']];let c=t[0][1];for(const [k,v] of t)if(s>=k)c=v;return c;};
+const today=()=>{const o={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value);return `${o.year}-${o.month}-${o.day}`;};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+let PW=store.get('wh-cellar-pw')||'',rows={},source='panel',sel='FV1',dirty=false,lastSaved=null,storageOk=true;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200);};
+const norm=r=>Object.assign({tank_code:r.tank_code,status:'empty'},r);
+const fromList=list=>{const o={};L.forEach(t=>o[t.code]={tank_code:t.code,status:'empty'});(list||[]).forEach(r=>{if(r&&o[r.tank_code])o[r.tank_code]=norm(r);});return o;};
+const appRow=t=>{const map={'cold crash':'cold_crash','ready to package':'ready','empty · clean':'empty','cip':'empty'};const st=(map[String(t.status||'').toLowerCase()]||String(t.status||'').toLowerCase().replace(/\s+/g,'_'));
+  const ok=ST.some(s=>s[0]===st)?st:'empty';return {tank_code:t.id,status:+t.vol>0||ok==='brewing'?ok:'empty',beer_name:t.beer||null,style:t.style||null,volume_bbl:t.vol!=null?+t.vol:null,srm:t.srm||null,brewed_on:t.brewed||null,ready_on:t.eta||null,og:t.og,sg:t.sg,yeast:t.yeast||null,readings:(t.readings||[]).map(x=>[x.t,x.sg])};};
+
+/* ---------- api ---------- */
+async function api(method,body){
+  const r=await fetch('/api/cellar',{method,headers:Object.assign({'Content-Type':'application/json'},PW?{'x-cellar-key':PW}:{}),body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok){const e=new Error(j.error||('http '+r.status));e.code=j.error;e.status=r.status;throw e;}
+  return j;
+}
+
+/* ---------- login ---------- */
+async function unlock(pw){
+  try{await api('POST',{check:true});return true;}
+  catch(e){
+    const m={'wrong-password':'That password is not right.','password-not-set':'No panel password set yet. Add CELLAR_ADMIN_PASSWORD in Vercel (see the setup steps).','storage-not-set-up':'Storage is not connected yet. Add Upstash for Redis in Vercel (see the setup steps).'}[e.code]||'Could not reach the website. Try again.';
+    $('#lgErr').textContent=m;return false;}
+}
+$('#lgForm').addEventListener('submit',async ev=>{ev.preventDefault();PW=$('#pw').value.trim();$('#lgErr').textContent='';if(await unlock(PW)){store.set('wh-cellar-pw',PW);start();}});
+$('#lock').addEventListener('click',()=>{if(dirty&&!confirmInline())return;store.set('wh-cellar-pw',null);location.reload();});
+function confirmInline(){const b=$('#lock');if(b.dataset.sure){return true;}b.dataset.sure=1;b.textContent='Unsaved changes. Tap again to lock';setTimeout(()=>{delete b.dataset.sure;b.textContent='Lock panel';},3000);return false;}
+
+/* ---------- load ---------- */
+async function start(){
+  $('#login').hidden=true;$('#app').hidden=false;
+  try{const j=await api('GET');source=j.source==='app'&&!(j.tanks||[]).length?'panel':(j.source||'panel');
+    if((j.tanks||[]).length){rows=fromList(j.tanks);lastSaved=j.updated;}
+    else{rows=fromList(D.CELLAR_PREVIEW);setNote('<b>Nothing saved yet.</b> These are the sample readings from the site. Edit each tank, then press <b>Save to website</b>.');}
+  }catch(e){rows=fromList(D.CELLAR_PREVIEW);storageOk=false;setNote('<b>Storage not connected.</b> You can edit, but saving will not work until Upstash for Redis is connected to this project in Vercel.','warn');}
+  if(lastSaved)setNote(source==='panel'?'The Beer page is showing <b>these readings</b>. Changes go live within a minute of saving.':'The Beer page is using the <b>brewing app feed</b>. Switch to <b>Website shows these</b> to take over.');
+  renderSeg();renderTiles();renderEd();stamp();
+  document.dispatchEvent(new Event('cc:start'));
+}
+function setNote(h,cls){const n=$('#note');n.innerHTML=h;n.className='note'+(cls?' '+cls:'');}
+
+/* ---------- tiles ---------- */
+function renderTiles(){
+  $('#groups').innerHTML=GROUPS.map(([name,f])=>{const ts=L.filter(f);if(!ts.length)return'';const full=ts.filter(t=>rows[t.code].status!=='empty').length;
+    return `<div class="grp"><h2>${name}<span class="k">${full} of ${ts.length} in use</span></h2><div class="tiles${name==='Barrels'?' barrels':''}">${ts.map(tile).join('')}</div></div>`;}).join('');
+}
+function tile(t){const r=rows[t.code],e=r.status==='empty',v=+r.volume_bbl||0,pct=e?0:Math.min(100,v/t.bbl*100);
+  return `<button type="button" class="tile" data-code="${t.code}" aria-current="${t.code===sel}">
+    <span class="code">${t.code}<i>${t.bbl} bbl</i></span>
+    <b class="${e?'none':''}">${e?(r.next_beer?'Next: '+esc(r.next_beer):(t.label||'Empty')):esc(r.beer_name||'Unnamed beer')}</b>
+    <span class="st" style="color:${STC[r.status]}">${(ST.find(s=>s[0]===r.status)||ST[8])[1]}${!e&&v?' · '+v+' bbl':''}</span>
+    <span class="fill"><span style="width:${pct}%;background:${srmHex(r.srm||6)}"></span></span></button>`;}
+$('#groups').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;sel=b.dataset.code;renderTiles();renderEd();if(innerWidth<=980)$('#ed').scrollIntoView({behavior:'smooth',block:'start'});});
+
+/* ---------- editor ---------- */
+const F=(k,lab,type,extra='')=>`<label class="fl"><span class="k">${lab}</span><input data-k="${k}" type="${type}" ${extra} value="${esc(rows[sel][k]??'')}"></label>`;
+function renderEd(){
+  const t=byCode[sel],r=rows[sel],e=r.status==='empty',others=L.filter(x=>x.code!==sel);
+  $('#ed').innerHTML=`
+  <div class="ed-h"><div class="glass"><span style="height:${e?0:Math.min(100,(+r.volume_bbl||0)/t.bbl*100)}%;background:${srmHex(r.srm||6)}"></span></div>
+    <div><h2>${t.code}</h2><span class="k">${t.label||({fv:'Fermenter',bt:'Brite tank',barrel:'Barrel'}[t.kind]||'')} · ${t.bbl} bbl</span></div></div>
+  <span class="k">Status</span>
+  <div class="chips" style="margin:6px 0 14px">${ST.map(([v,l])=>`<button type="button" data-st="${v}" aria-pressed="${r.status===v}">${l}</button>`).join('')}</div>
+  <div class="f full-only" ${e?'hidden':''}>
+    <div class="full">${F('beer_name','Beer','text','maxlength="60" placeholder="Egyptian Cotton"')}</div>
+    ${F('style','Style','text','maxlength="60" placeholder="Hazy IPA"')}${F('batch','Batch','text','maxlength="12"')}
+    <label class="fl full"><span class="k">Volume (bbl)</span><span class="row"><input data-k="volume_bbl" type="range" min="0" max="${t.bbl}" step="0.1" value="${+r.volume_bbl||0}"><input data-k="volume_bbl" type="number" min="0" max="${t.bbl}" step="0.1" style="width:90px" value="${esc(r.volume_bbl??'')}"></span></label>
+    <label class="fl full"><span class="k">Color (SRM)</span><span class="row"><span class="sw" style="background:${srmHex(r.srm||6)}"></span><input data-k="srm" type="range" min="1" max="40" step="1" value="${+r.srm||6}"><input data-k="srm" type="number" min="1" max="40" style="width:70px" value="${esc(r.srm??'')}"></span></label>
+    ${F('brewed_on','Brewed on','date')}${F('ready_on','Ready on','date')}
+    ${F('day','Day in tank','number','min="0" max="999"')}${F('temp_f','Temp °F','number','step="0.1"')}
+    ${F('og','OG','number','step="0.001" placeholder="1.060"')}${F('sg','Gravity now','number','step="0.001" placeholder="1.012"')}
+    ${F('fg_target','FG target','number','step="0.001"')}${F('abv_target','ABV %','number','step="0.1"')}
+    ${F('ibu','IBU','number','step="1"')}${F('yeast','Yeast','text','maxlength="60"')}
+  </div>
+  <div class="f" style="margin-top:12px"><div class="full">${F('next_beer','Next beer planned (optional)','text','maxlength="60"')}</div></div>
+  <div class="sec full-only" ${e?'hidden':''}>
+    <div class="row" style="justify-content:space-between"><span class="k">Gravity readings</span><button type="button" class="btn sm" id="addRd">+ Add today</button></div>
+    <div id="rds">${(r.readings||[]).map((x,i)=>`<div class="rd"><input type="date" data-rd="${i}" data-i="0" value="${esc(x[0])}"><input type="number" step="0.001" data-rd="${i}" data-i="1" value="${esc(x[1])}"><button type="button" data-del="${i}" aria-label="Remove reading">×</button></div>`).join('')||'<p class="k" style="margin:8px 0 0;text-transform:none;letter-spacing:0">No readings yet. They draw the gravity curve on the Beer page.</p>'}</div>
+  </div>
+  <div class="acts">
+    <select id="toTank" aria-label="Target tank">${others.map(x=>`<option value="${x.code}">${x.code}${rows[x.code].status==='empty'?' (empty)':' · '+esc(rows[x.code].beer_name||'in use')}</option>`).join('')}</select>
+    <button type="button" class="btn sm full-only" id="mv" ${e?'hidden':''}>Transfer there</button>
+    <button type="button" class="btn sm full-only" id="cp" ${e?'hidden':''}>Copy there</button>
+    <button type="button" class="btn sm warn full-only" id="emp" ${e?'hidden':''}>Empty this tank</button>
+  </div>`;
+}
+const set=(k,v)=>{const r=rows[sel];if(['volume_bbl','srm','day','temp_f','og','sg','fg_target','abv_target','ibu'].includes(k))v=v===''?null:+v;r[k]=v===''?null:v;mark();};
+$('#ed').addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.k){set(el.dataset.k,el.value);document.querySelectorAll(`#ed [data-k="${el.dataset.k}"]`).forEach(x=>{if(x!==el)x.value=el.value;});
+    if(el.dataset.k==='srm'||el.dataset.k==='volume_bbl'){const t=byCode[sel],r=rows[sel];$('#ed .sw')&&($('#ed .sw').style.background=srmHex(r.srm||6));const g=$('#ed .glass span');g.style.height=Math.min(100,(+r.volume_bbl||0)/t.bbl*100)+'%';g.style.background=srmHex(r.srm||6);}
+    renderTilesSoft();}
+  if(el.dataset.rd!=null){const r=rows[sel];r.readings[+el.dataset.rd][+el.dataset.i]=el.dataset.i==='1'?(el.value===''?null:+el.value):el.value;mark();}
+});
+$('#ed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=rows[sel];
+  if(b.dataset.st){const was=r.status;r.status=b.dataset.st;if(was==='empty'&&r.status!=='empty'&&!r.volume_bbl)r.volume_bbl=byCode[sel].bbl*.9|0||1;mark();renderTiles();renderEd();return;}
+  if(b.id==='addRd'){r.readings=r.readings||[];r.readings.push([today(),r.sg||null]);mark();renderEd();return;}
+  if(b.dataset.del!=null){r.readings.splice(+b.dataset.del,1);mark();renderEd();return;}
+  const to=$('#toTank').value;
+  if(b.id==='cp'||b.id==='mv'){const copy=JSON.parse(JSON.stringify(r));copy.tank_code=to;if(+copy.volume_bbl>byCode[to].bbl)copy.volume_bbl=byCode[to].bbl;rows[to]=copy;
+    if(b.id==='mv'){rows[sel]={tank_code:sel,status:'empty'};toast(`${r.beer_name||'Beer'} moved to ${to}`);sel=to;}else toast(`Copied to ${to}`);mark();renderTiles();renderEd();return;}
+  if(b.id==='emp'){rows[sel]={tank_code:sel,status:'empty',next_beer:r.next_beer||null};mark();renderTiles();renderEd();toast(`${sel} emptied`);}
+});
+let soft;function renderTilesSoft(){clearTimeout(soft);soft=setTimeout(renderTiles,120);}
+
+/* ---------- source + save ---------- */
+function renderSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===source));}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{source=b.dataset.src;renderSeg();mark();}));
+function mark(){dirty=true;$('#save').disabled=false;stamp();}
+function stamp(){const s=$('#saved');if(dirty){s.textContent='Unsaved changes';s.classList.add('dirty');return;}s.classList.remove('dirty');
+  s.textContent=lastSaved?'Saved '+new Date(lastSaved).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not saved yet';}
+$('#save').addEventListener('click',async()=>{const b=$('#save');b.disabled=true;b.textContent='Saving…';
+  try{const tanks=L.map(t=>rows[t.code]);const j=await api('POST',{source,tanks});lastSaved=j.updated;dirty=false;stamp();
+    setNote(source==='panel'?'Saved. The Beer page is showing <b>these readings</b> (allow up to a minute).':'Saved. The Beer page is using the <b>brewing app feed</b>; your readings are kept here for later.');toast('Saved to website');}
+  catch(e){b.disabled=false;toast(e.code==='wrong-password'?'Password changed. Lock and unlock again.':e.code==='storage-not-set-up'?'Storage not connected yet':'Save failed. Try again.');}
+  b.textContent='Save to website';});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+
+/* ---------- imports ---------- */
+$('#impSample').addEventListener('click',()=>{rows=fromList(D.CELLAR_PREVIEW);mark();renderTiles();renderEd();toast('Sample data loaded. Save to publish.');});
+$('#impApp').addEventListener('click',async()=>{const ep=(D.CELLAR_SOURCE||{}).endpoint;if(!ep)return toast('No brewing app feed set');
+  for(const u of [ep,ep.replace('://www.','://')]){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();const list=(Array.isArray(j)?j:j.tanks||[]).map(appRow);if(!list.length)continue;
+    rows=fromList(list);mark();renderTiles();renderEd();return toast(`Copied ${list.length} tanks from the brewing app`);}catch(e){}}
+  toast('The brewing app feed did not answer');});
+
+window.CC={pw:()=>PW,toast};
+/* ---------- go ---------- */
+if(PW)unlock(PW).then(ok=>{if(ok)start();else store.set('wh-cellar-pw',null);});
+})();
+</script>
+<script>
+/* ===================== LOOKS ===================== */
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LK=window.WH_LOOKS,clone=o=>JSON.parse(JSON.stringify(o));
+const H=LK.HOUSE;
+/* presets: dates are month-day; the schedule form fills in the next time they come round */
+const P=[
+ {g:'h',id:'house',name:'House',dates:null,colors:clone(H.colors),pattern:{type:'none'},particles:'bubbles',finish:'ebony',tint:{color:'#000000',strength:0}},
+ {g:'h',id:'valentines',name:"Valentine's",dates:['02-07','02-14'],colors:{bg:'#16070b',accent:'#ff5c7c',text:'#fdecef',warm:'#ffb0c0',trim:'#c97a86'},pattern:{type:'hearts',c1:'#ff5c7c',c2:'#ffb0c0',scale:1,strength:.10,where:['bg','footer']},particles:'hearts',finish:'lacquer',tint:{color:'#ff2d55',strength:.22}},
+ {g:'h',id:'lunar',name:'Lunar New Year',dates:null,colors:{bg:'#170607',accent:'#ff4a3d',text:'#fff1e0',warm:'#f5c542',trim:'#c79a3f'},pattern:{type:'polka',c1:'#f5c542',c2:'#f5c542',scale:1.2,strength:.09,where:['bg','bands']},particles:'lanterns',finish:'lacquer',tint:{color:'#ff3b30',strength:.16}},
+ {g:'h',id:'stpatricks',name:"St. Patrick's",dates:['03-14','03-17'],colors:{bg:'#06130c',accent:'#3fd17a',text:'#eef7ea',warm:'#e8c45a',trim:'#b8964a'},pattern:{type:'plaid',c1:'#3fd17a',c2:'#e8c45a',scale:1,strength:.16,where:['nav','footer','bands']},particles:'clovers',finish:'gold',tint:{color:'#1fbf5a',strength:.18}},
+ {g:'h',id:'pride',name:'Pride',dates:['06-01','06-30'],colors:{bg:'#0e0d14',accent:'#ff7ac0',text:'#fff7fb',warm:'#ffd166',trim:'#c48fd8'},pattern:{type:'rainbow',c1:'#ff7ac0',c2:'#ffd166',scale:1,strength:.24,where:['bands','footer']},particles:'confetti',finish:'accent',tint:{color:'#000000',strength:0}},
+ {g:'h',id:'july4',name:'Fourth of July',dates:['07-01','07-05'],colors:{bg:'#0a0f1f',accent:'#ff4d5e',text:'#f2f5fc',warm:'#6f9bff',trim:'#c8b07a'},pattern:{type:'stars',c1:'#f2f5fc',c2:'#ff4d5e',scale:1,strength:.09,where:['bg','footer']},particles:'stars',finish:'silver',tint:{color:'#3355ff',strength:.12}},
+ {g:'h',id:'oktoberfest',name:'Oktoberfest',dates:['09-19','10-05'],colors:{bg:'#0b1424',accent:'#4ea6ff',text:'#f5f2ea',warm:'#f2c14e',trim:'#c79a5a'},pattern:{type:'diamonds',c1:'#4ea6ff',c2:'#f5f2ea',scale:1,strength:.16,where:['nav','bands','footer']},particles:'bubbles',finish:'oak',tint:{color:'#f2a33a',strength:.12}},
+ {g:'h',id:'halloween',name:'Halloween',dates:['10-15','10-31'],colors:{bg:'#0d090f',accent:'#ff8a1e',text:'#f7eee2',warm:'#a66bff',trim:'#8c5a2c'},pattern:{type:'houndstooth',c1:'#ff8a1e',c2:'#a66bff',scale:1,strength:.10,where:['bg','footer']},particles:'bats',finish:'ebony',tint:{color:'#ff6a00',strength:.2}},
+ {g:'h',id:'harvest',name:'Harvest',dates:['11-01','11-28'],colors:{bg:'#140d07',accent:'#e98b3a',text:'#f6ecdd',warm:'#d4a24c',trim:'#b07a45'},pattern:{type:'herringbone',c1:'#d4a24c',c2:'#e98b3a',scale:1,strength:.10,where:['bg','nav']},particles:'leaves',finish:'walnut',tint:{color:'#e07b20',strength:.14}},
+ {g:'h',id:'christmas',name:'Christmas',dates:['12-01','12-26'],colors:{bg:'#07130e',accent:'#e5383b',text:'#f7f0e3',warm:'#e9c46a',trim:'#b98a52'},pattern:{type:'plaid',c1:'#e5383b',c2:'#e9c46a',scale:1,strength:.16,where:['nav','footer','bands']},particles:'snow',finish:'gold',tint:{color:'#ff2020',strength:.1}},
+ {g:'h',id:'nye',name:"New Year's Eve",dates:['12-27','01-01'],colors:{bg:'#0a0a0b',accent:'#e8c45a',text:'#f7f2e6',warm:'#f4f0e6',trim:'#c9a95a'},pattern:{type:'pinstripe',c1:'#e8c45a',c2:'#e8c45a',scale:1,strength:.12,where:['bg']},particles:'confetti',finish:'gold',tint:{color:'#e8c45a',strength:.12}},
+ {g:'h',id:'winter',name:'Winter Woods',dates:null,colors:{bg:'#0b111a',accent:'#a7d8ff',text:'#eef4fb',warm:'#e6c88a',trim:'#9aa9b8'},pattern:{type:'snowflakes',c1:'#eef4fb',c2:'#a7d8ff',scale:1,strength:.10,where:['bg']},particles:'snow',finish:'frost',tint:{color:'#7fb8ff',strength:.14}},
+ {g:'p',id:'tartan',name:'Highland Tartan',dates:null,colors:{bg:'#0f0c0a',accent:'#d9b26f',text:'#f3eadb',warm:'#c4453a',trim:'#a8783f'},pattern:{type:'plaid',c1:'#c4453a',c2:'#3c8a63',scale:1.2,strength:.2,where:['nav','footer','cards']},particles:'bubbles',finish:'walnut',tint:{color:'#000000',strength:0}},
+ {g:'p',id:'shepherds',name:"Shepherd's Check",dates:null,colors:{bg:'#141311',accent:'#e9e3d6',text:'#f4efe6',warm:'#b9a27a',trim:'#8f7b5a'},pattern:{type:'shepherds',c1:'#e9e3d6',c2:'#e9e3d6',scale:1,strength:.12,where:['bg','nav','footer']},particles:'bubbles',finish:'ebony',tint:{color:'#000000',strength:0}},
+ {g:'p',id:'houndstooth',name:'Houndstooth',dates:null,colors:{bg:'#101012',accent:'#f1ede4',text:'#f6f2ea',warm:'#c9a46a',trim:'#8d7a63'},pattern:{type:'houndstooth',c1:'#f1ede4',c2:'#f1ede4',scale:1,strength:.1,where:['bg','footer']},particles:'bubbles',finish:'ebony',tint:{color:'#000000',strength:0}},
+ {g:'p',id:'buffalo',name:'Buffalo Check',dates:null,colors:{bg:'#120909',accent:'#e0453b',text:'#f6ede2',warm:'#e3a95c',trim:'#b07a45'},pattern:{type:'buffalo',c1:'#e0453b',c2:'#000000',scale:1,strength:.22,where:['nav','footer','bands']},particles:'bubbles',finish:'oak',tint:{color:'#000000',strength:0}},
+ {g:'p',id:'argyle',name:'Argyle Club',dates:null,colors:{bg:'#0c1210',accent:'#9fc7a8',text:'#f1ece0',warm:'#d6a35b',trim:'#a07a4c'},pattern:{type:'argyle',c1:'#9fc7a8',c2:'#d6a35b',scale:1,strength:.14,where:['bg','cards']},particles:'bubbles',finish:'walnut',tint:{color:'#000000',strength:0}},
+ {g:'p',id:'daylight',name:'Daylight',dates:null,colors:{bg:'#f3eee5',accent:'#1f6f68',text:'#1b2220',warm:'#b7652c',trim:'#9a6b3c'},pattern:{type:'gingham',c1:'#1f6f68',c2:'#1f6f68',scale:1,strength:.06,where:['bands']},particles:'bubbles',finish:'oak',tint:{color:'#000000',strength:0}}
+];
+window.__LOOK_PRESETS=P;
+const COLS=[['bg','Background','Page background'],['accent','Accent','Buttons, links, highlights'],['text','Text','Headlines and body'],['warm','Warm','Second highlight'],['trim','Trim','Edges on wood']];
+const PATN={none:'None',gingham:'Gingham',buffalo:'Buffalo',plaid:'Plaid',shepherds:"Shepherd's",houndstooth:'Hounds-tooth',herringbone:'Herring-bone',pinstripe:'Pinstripe',polka:'Polka',diamonds:'Diamonds',argyle:'Argyle',hearts:'Hearts',stars:'Stars',snowflakes:'Snow-flakes',rainbow:'Rainbow'};
+const WHERE=[['bg','Page background'],['nav','Menu bar'],['footer','Footer'],['bands','Accent bands'],['cards','Event cards']];
+const PARTS=[['bubbles','Bubbles'],['hearts','Hearts'],['snow','Snow'],['leaves','Leaves'],['confetti','Confetti'],['stars','Stars'],['clovers','Clovers'],['bats','Bats'],['lanterns','Lanterns'],['none','Nothing']];
+const FIN=[['ebony','Ebony','#2a1d17'],['walnut','Walnut','#5b3a26'],['oak','Oak','#a8743f'],['gold','Gold leaf','#d9a441'],['silver','Silver','#c9d2d8'],['lacquer','Red lacquer','#a81e28'],['frost','Frost','#e4f1fb'],['accent','Accent stain','accent']];
+
+let data={live:null,schedule:[],updated:null},look=clone(P[0]),editing='live',dirty=false,loaded=false;
+const toast=m=>window.CC.toast(m);
+async function api(method,body,q=''){const r=await fetch('/api/theme'+q,{method,headers:{'Content-Type':'application/json','x-cellar-key':window.CC.pw()},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  let j={};try{j=await r.json();}catch(e){}if(!r.ok){const e=new Error(j.error||'http');e.code=j.error;throw e;}return j;}
+const plain=l=>({id:l.id||'custom',name:l.name||'Custom',colors:clone(l.colors),pattern:clone(l.pattern||{type:'none'}),particles:l.particles||'bubbles',finish:l.finish||'ebony',tint:clone(l.tint||{color:'#000000',strength:0})});
+const swatches=c=>['bg','accent','text','warm','trim'].map(k=>`<em style="background:${c[k]}"></em>`).join('');
+const patBg=(p,c)=>{const css=LK.patternCss(Object.assign({},p,{strength:Math.min(1,Math.max(.25,p&&p.strength||.12)*1.6)}));return esc(css?`background-color:${c.bg};background-image:${css.url};background-size:${css.size}`:`background:${c.bg}`);};
+const today=()=>{const o={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).formatToParts(new Date()).forEach(p=>o[p.type]=p.value);return `${o.year}-${o.month}-${o.day}`;};
+function nextDates(md){if(!md)return null;const t=today(),y=+t.slice(0,4);let s=`${y}-${md[0]}`,e=`${y}-${md[1]}`;if(md[1]<md[0])e=`${y+1}-${md[1]}`;
+  if(e<t){s=`${y+1}-${md[0]}`;e=md[1]<md[0]?`${y+2}-${md[1]}`:`${y+1}-${md[1]}`;}return [s,e];}
+const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+
+/* ---------- render ---------- */
+function renderPresets(){
+  const card=p=>`<button type="button" class="pre" data-pre="${p.id}" aria-pressed="${look.id===p.id}">
+    <span class="art" style="${patBg(p.pattern,p.colors)}"><b style="background:${p.colors.accent};color:${LK.tokens(p.colors)['--on-accent']}">${esc(p.name)}</b></span>
+    <span class="meta"><span>${esc(p.name)}</span><span class="sw5">${swatches(p.colors)}</span><small>${p.dates?esc(fmtD('2000-'+p.dates[0]).replace(/, 2000/,'')+' to '+fmtD('2000-'+p.dates[1]).replace(/, 2000/,'')):'Any time'}</small></span></button>`;
+  $('#lkPresetsH').innerHTML=P.filter(p=>p.g==='h').map(card).join('');$('#lkPresetsP').innerHTML=P.filter(p=>p.g==='p').map(card).join('');
+}
+function renderColors(){
+  $('#lkColors').innerHTML=COLS.map(([k,l,s])=>`<label class="cpick"><input type="color" data-c="${k}" value="${look.colors[k]}"><div><b>${l}</b><input type="text" data-ch="${k}" value="${look.colors[k]}" maxlength="7" aria-label="${l} hex"><small class="k" style="letter-spacing:.06em;text-transform:none">${s}</small></div></label>`).join('');
+  renderChecks();
+}
+function renderChecks(){
+  const t=LK.tokens(look.colors),c=LK.contrast,bg=t['--ink'];
+  const rows=[['Text on background',c(t['--cream'],bg),4.5],['Muted text',c(t['--muted'],bg),3],['Accent on background',c(t['--teal'],bg),3],['Button text on accent',c(t['--on-accent'],t['--teal']),4.5]];
+  $('#lkChecks').innerHTML=rows.map(([l,v,min])=>`<span class="chk ${v>=min?'ok':'bad'}">${v>=min?'✓':'!'} ${l} ${v.toFixed(1)}:1</span>`).join('')+(rows.some(r=>r[1]<r[2])?'<span class="chk bad">Some text may be hard to read</span>':'');
+}
+function renderPatThumbs(){
+  const p=look.pattern||{type:'none'};
+  $('#lkPats').innerHTML=Object.keys(PATN).map(k=>{const st=k==='none'?`background:${look.colors.bg}`:patBg({type:k,c1:p.c1||look.colors.accent,c2:p.c2||look.colors.warm,scale:p.scale||1,strength:.3},look.colors);
+    return `<button type="button" class="pat" data-pat="${k}" aria-pressed="${p.type===k}"><i style="${st}"></i><span>${PATN[k].replace('-','')}</span></button>`;}).join('');
+}
+function renderPattern(){
+  renderPatThumbs();const p=look.pattern||{type:'none'};
+  const on=p.type!=='none';$('#lkPatOpts').hidden=!on;if(!on)return;
+  $('#lkPatColors').innerHTML=[['c1','Pattern color'],['c2','Second color']].map(([k,l])=>`<label class="cpick"><input type="color" data-pc="${k}" value="${p[k]||look.colors.accent}"><div><b>${l}</b><input type="text" data-pch="${k}" value="${p[k]||''}" maxlength="7"></div></label>`).join('');
+  $('#lkStr').value=Math.round((p.strength||.12)*100);$('#lkStrO').textContent=$('#lkStr').value+'%';
+  $('#lkScale').value=Math.round((p.scale||1)*100);$('#lkScaleO').textContent=(p.scale||1).toFixed(1)+'×';
+  $('#lkWhere').innerHTML=WHERE.map(([k,l])=>`<label><input type="checkbox" data-w="${k}" ${(p.where||[]).includes(k)?'checked':''}>${l}</label>`).join('');
+}
+function renderExtras(){
+  $('#lkParts').innerHTML=PARTS.map(([k,l])=>`<button type="button" data-part="${k}" aria-pressed="${look.particles===k}">${l}</button>`).join('');
+  $('#lkFin').innerHTML=FIN.map(([k,l,c])=>`<button type="button" data-fin="${k}" aria-pressed="${look.finish===k}"><i style="background:${c==='accent'?look.colors.accent:c}"></i>${l}</button>`).join('');
+  $('#lkTint').value=look.tint.color;$('#lkTintS').value=Math.round(look.tint.strength*100);$('#lkTintO').textContent=$('#lkTintS').value+'%';
+}
+function renderSched(){
+  const t=today(),list=(data.schedule||[]).slice().sort((a,b)=>a.start<b.start?-1:1);
+  $('#lkSched').innerHTML=list.length?list.map(s=>{const on=s.start<=t&&t<=s.end,past=s.end<t;
+    return `<div class="sitem${on?' on':''}${past?' past':''}"><span class="sw5">${swatches(s.look.colors)}</span><div><b>${esc(s.name)}${on?' · live now':''}${editing===s.id?' · editing':''}</b><small>${fmtD(s.start)} to ${fmtD(s.end)}${past?' · finished':''}</small></div>
+      <span class="acts"><button class="btn sm" data-sedit="${s.id}">Edit</button><button class="btn sm warn" data-sdel="${s.id}">Remove</button></span></div>`;}).join('')
+    :'<p class="sub" style="margin:0">Nothing scheduled yet. Pick a holiday look above, then schedule it below.</p>';
+  const pre=P.find(p=>p.id===look.id),d=nextDates(pre&&pre.dates);
+  if(editing==='live'){$('#lkSName').value=look.name||'';if(d){$('#lkSStart').value=d[0];$('#lkSEnd').value=d[1];}}
+  $('#lkSAdd').textContent=editing==='live'?'Schedule this look':'Save changes to this date range';
+}
+function renderLive(){
+  const t=today(),on=(data.schedule||[]).filter(s=>s.start<=t&&t<=s.end).sort((a,b)=>a.start<b.start?1:-1)[0],live=on?on.look:(data.live||H);
+  const ed=editing==='live'?'everyday look':'scheduled look “'+esc(((data.schedule||[]).find(s=>s.id===editing)||{}).name||'')+'”';
+  $('#lkLive').innerHTML=`<span class="dot"></span><div><b>On the site now: ${esc(live.name||'House')}</b><div class="k" style="text-transform:none;letter-spacing:0;font-size:12.5px">${on?'Scheduled until '+fmtD(on.end)+', then back to '+esc((data.live||H).name||'House'):'Everyday look'}</div></div><span class="sp"></span><span class="editing">Editing the ${ed}</span>${editing!=='live'?'<button class="btn sm" id="lkBackLive">Edit everyday look instead</button>':''}`;
+  $('#lkPublish').textContent=editing==='live'?'Publish as everyday look':'Save scheduled look';
+  $('#lkSaved').textContent=dirty?'Unsaved changes':data.updated?'Saved '+new Date(data.updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not published yet';
+  $('#lkSaved').classList.toggle('dirty',dirty);
+}
+function renderAll(){renderPresets();renderColors();renderPattern();renderExtras();renderSched();renderLive();preview();}
+const touch=(re)=>{dirty=true;if(re)re();renderLive();preview();};
+
+/* ---------- edits ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('#looksView').hidden&&!b.dataset.tab)return;
+  if(b.dataset.pre){const p=P.find(x=>x.id===b.dataset.pre);look=plain(clone(p));if(look.pattern.type!=='none'&&!look.pattern.c1)look.pattern.c1=look.colors.accent;touch(()=>{renderPresets();renderColors();renderPattern();renderExtras();renderSched();});return;}
+  if(b.dataset.pat){const k=b.dataset.pat,p=look.pattern||{};look.pattern=k==='none'?{type:'none'}:{type:k,c1:p.c1||look.colors.accent,c2:p.c2||look.colors.warm,scale:p.scale||1,strength:p.strength||.12,where:(p.where&&p.where.length)?p.where:['bg']};touch(renderPattern);return;}
+  if(b.dataset.part){look.particles=b.dataset.part;touch(renderExtras);return;}
+  if(b.dataset.fin){look.finish=b.dataset.fin;touch(renderExtras);return;}
+  if(b.dataset.sedit){const s=data.schedule.find(x=>x.id===b.dataset.sedit);if(!s)return;editing=s.id;look=plain(clone(s.look));dirty=false;renderAll();$('#lkSName').value=s.name;$('#lkSStart').value=s.start;$('#lkSEnd').value=s.end;window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(b.dataset.sdel){const s=data.schedule.find(x=>x.id===b.dataset.sdel);if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove';},2500);return;}
+    data.schedule=data.schedule.filter(x=>x.id!==s.id);if(editing===s.id)editing='live';save('Removed '+s.name);return;}
+  if(b.id==='lkBackLive'){editing='live';look=plain(clone(data.live||H));dirty=false;renderAll();return;}
+});
+document.addEventListener('input',e=>{const el=e.target;if($('#looksView').hidden)return;
+  if(el.dataset.c){look.colors[el.dataset.c]=el.value;const tx=$(`[data-ch="${el.dataset.c}"]`);if(tx)tx.value=el.value;touch(()=>{renderChecks();renderPresetsSoft();renderPatThumbsSoft();});}
+  if(el.dataset.ch&&/^#[0-9a-f]{6}$/i.test(el.value)){look.colors[el.dataset.ch]=el.value.toLowerCase();$(`[data-c="${el.dataset.ch}"]`).value=el.value;touch(renderChecks);}
+  if(el.dataset.pc){look.pattern[el.dataset.pc]=el.value;const tx=$(`[data-pch="${el.dataset.pc}"]`);if(tx)tx.value=el.value;touch(renderPatThumbsSoft);}
+  if(el.dataset.pch&&/^#[0-9a-f]{6}$/i.test(el.value)){look.pattern[el.dataset.pch]=el.value.toLowerCase();touch();}
+  if(el.id==='lkStr'){look.pattern.strength=el.value/100;$('#lkStrO').textContent=el.value+'%';touch();}
+  if(el.id==='lkScale'){look.pattern.scale=el.value/100;$('#lkScaleO').textContent=(el.value/100).toFixed(1)+'×';touch(renderPatThumbsSoft);}
+  if(el.dataset.w){const w=new Set(look.pattern.where||[]);el.checked?w.add(el.dataset.w):w.delete(el.dataset.w);look.pattern.where=[...w];touch();}
+  if(el.id==='lkTint'){look.tint.color=el.value;touch();}
+  if(el.id==='lkTintS'){look.tint.strength=el.value/100;$('#lkTintO').textContent=el.value+'%';touch();}
+});
+let sp2;const renderPresetsSoft=()=>{},renderPatThumbsSoft=()=>{clearTimeout(sp2);sp2=setTimeout(renderPatThumbs,120);};
+
+/* ---------- schedule + publish ---------- */
+$('#lkSAdd').addEventListener('click',()=>{const name=$('#lkSName').value.trim()||look.name,start=$('#lkSStart').value,end=$('#lkSEnd').value;
+  if(!start||!end)return toast('Pick start and end dates');if(end<start)return toast('End date is before the start');
+  const l=Object.assign(plain(look),{name});
+  if(editing!=='live'){const s=data.schedule.find(x=>x.id===editing);Object.assign(s,{name,start,end,look:l});save('Scheduled look updated');}
+  else{data.schedule.push({id:Math.random().toString(36).slice(2,10),name,start,end,look:l});save(`${name} scheduled for ${fmtD(start)}`);}});
+$('#lkPublish').addEventListener('click',()=>{if(editing==='live'){data.live=Object.assign(plain(look));save('Published. The site is wearing '+(look.name||'your look'));}
+  else{const s=data.schedule.find(x=>x.id===editing);s.look=plain(look);save('Scheduled look saved');}});
+$('#lkHouse').addEventListener('click',()=>{look=plain(clone(P[0]));touch(()=>{renderPresets();renderColors();renderPattern();renderExtras();});});
+$('#lkHouseLive').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again: everyday look becomes House';setTimeout(()=>{b.dataset.sure='';b.textContent='Put the site back to House now';},3000);return;}
+  data.live=plain(clone(P[0]));editing='live';look=plain(clone(P[0]));save('Back to House');});
+async function save(msg){const btn=$('#lkPublish');btn.disabled=true;
+  try{const j=await api('POST',{live:data.live,schedule:data.schedule});data=j;dirty=false;renderAll();toast(msg);}
+  catch(e){toast(e.code==='storage-not-set-up'?'Storage not connected yet':e.code==='wrong-password'?'Password changed. Lock and unlock again.':'Could not save. Try again.');}
+  btn.disabled=false;}
+
+/* ---------- live preview ---------- */
+const ifr=$('#pvIf'),frame=$('#pvFrame');let dev='desk',pvReady=false;
+function sizeFrame(){const W=dev==='phone'?390:1280,box=frame.parentElement.clientWidth,scale=Math.min(1,(dev==='phone'?Math.min(box,390):box)/W);
+  ifr.style.width=W+'px';ifr.style.height=(dev==='phone'?844:1500)+'px';ifr.style.transform=`scale(${scale})`;frame.style.width=W*scale+(dev==='phone'?12:2)+'px';frame.style.height=(dev==='phone'?844:Math.min(1500,innerHeight*1.4))*scale+'px';frame.classList.toggle('phone',dev==='phone');}
+function loadPv(){pvReady=false;const pg=$('#pvPage').value;ifr.src='/'+(pg==='index'?'':pg)+'?lookpreview=1';$('#pvOpen').href='/'+(pg==='index'?'':pg);}
+function preview(){if(!pvReady||!ifr.contentWindow)return;try{ifr.contentWindow.postMessage({type:'wh-look',look:plain(look)},location.origin);}catch(e){}}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.type==='wh-look-ready'&&e.source===ifr.contentWindow){pvReady=true;preview();}});
+ifr.addEventListener('load',()=>{pvReady=true;preview();});
+$('#pvPage').addEventListener('change',loadPv);
+$$('[data-dev]').forEach(b=>b.addEventListener('click',()=>{dev=b.dataset.dev;$$('[data-dev]').forEach(x=>x.setAttribute('aria-pressed',x===b));sizeFrame();}));
+window.addEventListener('resize',sizeFrame);
+
+/* ---------- tabs ---------- */
+function tab(t){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#tanksView').hidden=t!=='tanks';$('#looksView').hidden=t!=='looks';
+  $('.tab-tanks').hidden=t!=='tanks';$('.tab-looks').hidden=t!=='looks';try{localStorage.setItem('wh-cc-tab',t);}catch(e){}
+  if(t==='looks'){if(!loaded)loadLooks();sizeFrame();if(!ifr.src||ifr.src==='about:blank')loadPv();}}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+async function loadLooks(){loaded=true;
+  try{data=await api('GET',null,'?all=1');data.schedule=data.schedule||[];look=plain(clone(data.live||P[0]));}
+  catch(e){look=plain(clone(P[0]));toast(e.code==='storage-not-set-up'?'Storage not connected yet. You can still try looks in the preview.':'Could not load saved looks');}
+  renderAll();}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+document.addEventListener('cc:start',()=>{let t='tanks';try{t=localStorage.getItem('wh-cc-tab')||'tanks';}catch(e){}tab(t);});
+})();
+</script>
+</body>
+</html>

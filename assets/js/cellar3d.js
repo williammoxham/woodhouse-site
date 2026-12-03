@@ -35,6 +35,12 @@ function fromApp(t){
 }
 async function loadCellar(){
   const c=D.CELLAR_SOURCE;
+  /* 1. our private control panel (/cellar-admin), when it is set to drive the website */
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch('/api/cellar',{signal:ac.signal,cache:'no-store'});clearTimeout(to);
+    if(r.ok){const j=await r.json();if(j&&j.source==='panel'&&Array.isArray(j.tanks)&&j.tanks.length)return {rows:j.tanks.map(fromApp),live:true,at:j.updated?new Date(j.updated):new Date(),from:'panel'};}
+  }catch(e){}
+  /* 2. the brewing app feed */
   if(c.endpoint){
     /* try the address as written, then with/without www, in case one of them redirects */
     const alt=/:\/\/www\./.test(c.endpoint)?c.endpoint.replace('://www.','://'):c.endpoint.replace('://','://www.');
@@ -470,5 +476,5 @@ function setData(res){
   renderStats();if(api)api.update();select(selected);
 }
 loadCellar().then(setData);
-if(D.CELLAR_SOURCE.url)setInterval(()=>loadCellar().then(setData),D.CELLAR_SOURCE.refreshMinutes*60000);
+setInterval(()=>loadCellar().then(setData),(D.CELLAR_SOURCE.refreshMinutes||5)*60000);
 })();
