@@ -1551,6 +1551,11 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
 .hero-cta{align-items:center}
 @media (max-width:420px){.btn-week{gap:11px}.wk-txt b{font-size:15.5px}.wk-arr{width:32px;height:32px}}</style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style id="nav-fit">@media (min-width:901px) and (max-width:1180px){.nav-links{gap:0!important}.nav-links a{padding-left:10px!important;padding-right:10px!important;font-size:13.5px!important}.nav .btn-teal{padding-left:16px!important;padding-right:16px!important}}
+/* accent words: solid color instead of outlined letters */
+.o{color:var(--teal)!important;-webkit-text-stroke:0!important}
+.wall-row:nth-child(3) span{color:rgba(var(--cream-rgb),.5)!important;-webkit-text-stroke:0!important}p,li,dd,summary,figcaption,.lede{text-wrap:pretty}h1,h2,h3,h4{text-wrap:balance}
+</style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -1560,14 +1565,14 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
       <svg viewBox="0 0 256 340" aria-hidden="true"><use href="#wmark"/></svg>
       <span><span class="wm" aria-hidden="true"></span><small>Blending &amp; Brewing</small></span>
     </a>
-    <nav class="nav-links" aria-label="Primary"><a href="/">Home</a><a href="/calendar">Calendar</a><a href="/beer">Beer</a><a href="/kitchen">Kitchen</a><a href="/events">Events</a><a href="/visit" aria-current="page">Visit</a><a href="/merch">Merch</a></nav>
+    <nav class="nav-links" aria-label="Primary"><a href="/">Home</a><a href="/calendar">Calendar</a><a href="/beer">Beer</a><a href="/kitchen">Kitchen</a><a href="/events">Events</a><a href="/makers">Makers</a><a href="/visit" aria-current="page">Visit</a><a href="/merch">Merch</a></nav>
     <a class="btn btn-teal" href="/events#plan">Plan an event <span class="arr">→</span></a>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer">Menu</button>
   </div>
   <span class="nav-hint" aria-hidden="true">Explore the whole house up here</span>
 </header>
 <div class="drawer" id="drawer">
-  <a href="/">Home</a><a href="/calendar">Calendar</a><a href="/beer">Beer</a><a href="/kitchen">Kitchen</a><a href="/events">Events</a><a href="/visit" aria-current="page">Visit</a><a href="/merch">Merch</a>
+  <a href="/">Home</a><a href="/calendar">Calendar</a><a href="/beer">Beer</a><a href="/kitchen">Kitchen</a><a href="/events">Events</a><a href="/makers">Makers</a><a href="/visit" aria-current="page">Visit</a><a href="/merch">Merch</a>
   <a href="/events#plan" style="color:var(--teal)">Plan an event</a>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1762,7 +1767,7 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
     </div>
     <div class="foot">
       <div><h5>Explore</h5><a href="/calendar">Calendar</a><a href="/beer">Beer</a><a href="/kitchen">Kitchen</a><a href="/events">Private events</a><a href="/visit">Visit Santa Cruz</a></div>
-      <div><h5>Work with us</h5><a href="https://tally.so/r/Y5g81W" target="_blank" rel="noopener">Book an event</a><a href="downloads/woodhouse-events-brochure-2026.pdf" download>Events brochure</a><a href="/calendar#play">Play at Woodhouse</a><a href="/merch">Merch</a></div>
+      <div><h5>Work with us</h5><a href="https://tally.so/r/Y5g81W" target="_blank" rel="noopener">Book an event</a><a href="downloads/woodhouse-events-brochure-2026.pdf" download>Events brochure</a><a href="/calendar#play">Play at Woodhouse</a><a href="/makers">Makers market</a><a href="/merch">Merch</a></div>
       <div class="foot-find"><h5>Find us</h5><p class="foot-addr">119 Madrone St<br>Santa Cruz, CA 95060</p>
         <span class="status foot-status" data-status><span class="dot"></span><span class="status-text">Checking hours</span></span>
         <dl class="foot-hours" id="footHours" aria-label="Hours"></dl>
@@ -2478,6 +2483,15 @@ if(box)loadEvents(res=>{
 });
 })();
 
+</script>
+<script id="no-widows">
+/* keeps the last two words of a line of copy together, so no word sits alone on the last line */
+(function(){function fix(root){(root||document).querySelectorAll('main p, main li, main summary, main dd, main small, main .lede, main h1, main h2, main h3, footer p').forEach(function(el){
+  if(el.dataset.nw)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,last=null;while((n=w.nextNode()))if(n.nodeValue.trim())last=n;
+  if(!last)return;var t=last.nodeValue.replace(/\s+$/,''),i=t.lastIndexOf(' ');if(i<1||t.length-i>14)return;
+  if((el.textContent||'').trim().split(/\s+/).length<4)return;last.nodeValue=t.slice(0,i)+'\u00a0'+t.slice(i+1)+last.nodeValue.slice(t.length);el.dataset.nw=1;});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){fix();});else fix();
+  window.addEventListener('load',function(){fix();});setTimeout(fix,2500);})();
 </script>
 </body>
 </html>
