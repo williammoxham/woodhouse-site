@@ -3227,5 +3227,22 @@ try{const c=makeWoodCanvas(false),s=document.createElement('canvas');s.width=s.h
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){fix();});else fix();
   window.addEventListener('load',function(){fix();});setTimeout(fix,2500);})();
 </script>
+<script id="tally-pop">
+(function(){
+  function ready(){return window.Tally&&typeof window.Tally.openPopup==='function';}
+  function load(){if(ready()||document.querySelector('script[src*="tally.so/widgets/embed.js"]'))return;var s=document.createElement('script');s.src='https://tally.so/widgets/embed.js';s.async=true;document.head.appendChild(s);}
+  if(document.readyState==='complete')setTimeout(load,800);else window.addEventListener('load',function(){setTimeout(load,800);});
+  document.addEventListener('pointerover',function(e){if(e.target.closest&&e.target.closest('a[href*="tally.so/r/"]'))load();},{passive:true});
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href*="tally.so/r/"]');
+    if(!a||a.hasAttribute('data-tally')||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    var m=a.href.match(/tally\.so\/r\/([A-Za-z0-9]+)/);
+    if(!m||!ready())return;
+    e.preventDefault();
+    try{window.Tally.openPopup(m[1],{layout:'modal',width:720,overlay:true,hiddenFields:{source:'website',path:location.pathname}});}
+    catch(x){window.open(a.href,'_blank','noopener');}
+  },true);
+})();
+</script>
 </body>
 </html>

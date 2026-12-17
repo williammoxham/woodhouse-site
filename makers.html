@@ -1909,12 +1909,11 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
     <div class="contact-card">
       <p class="eyebrow">Rather talk it through?</p>
       <h3 style="font-size:clamp(26px,2.8vw,36px);text-transform:uppercase;line-height:1.02">Come say hi</h3>
-      <p class="muted">Stop by the bar, send a note or call. We will find a night that fits.</p>
+      <p class="muted">Stop by the bar, send Kylie a note or fill out our form. We will find a night that fits.</p>
       <div class="contact" style="margin-top:4px">
         <div class="ci"><div><div class="k">Kylie's email</div><div class="v">kylie@woodhousebrews.com</div></div><button class="copybtn" data-copy="kylie@woodhousebrews.com">Copy</button></div>
-        <div class="ci"><div><div class="k">Kylie's phone</div><div class="v">(831) 419-9307</div></div><button class="copybtn" data-copy="(831) 419-9307">Copy</button></div>
       </div>
-      <div class="btn-row"><a class="btn btn-ghost" href="https://www.instagram.com/woodhousebrews/" target="_blank" rel="noopener">@woodhousebrews ↗</a></div>
+      <div class="btn-row"><a class="btn btn-teal" href="https://tally.so/r/RWzARK" target="_blank" rel="noopener" data-tally>Open the form <span class="arr">→</span></a><a class="btn btn-ghost" href="https://www.instagram.com/woodhousebrews/" target="_blank" rel="noopener">@woodhousebrews ↗</a></div>
     </div>
   </div>
 </section>
@@ -2734,6 +2733,23 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-tally]');
   if((el.textContent||'').trim().split(/\s+/).length<4)return;last.nodeValue=t.slice(0,i)+'\u00a0'+t.slice(i+1)+last.nodeValue.slice(t.length);el.dataset.nw=1;});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){fix();});else fix();
   window.addEventListener('load',function(){fix();});setTimeout(fix,2500);})();
+</script>
+<script id="tally-pop">
+(function(){
+  function ready(){return window.Tally&&typeof window.Tally.openPopup==='function';}
+  function load(){if(ready()||document.querySelector('script[src*="tally.so/widgets/embed.js"]'))return;var s=document.createElement('script');s.src='https://tally.so/widgets/embed.js';s.async=true;document.head.appendChild(s);}
+  if(document.readyState==='complete')setTimeout(load,800);else window.addEventListener('load',function(){setTimeout(load,800);});
+  document.addEventListener('pointerover',function(e){if(e.target.closest&&e.target.closest('a[href*="tally.so/r/"]'))load();},{passive:true});
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href*="tally.so/r/"]');
+    if(!a||a.hasAttribute('data-tally')||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    var m=a.href.match(/tally\.so\/r\/([A-Za-z0-9]+)/);
+    if(!m||!ready())return;
+    e.preventDefault();
+    try{window.Tally.openPopup(m[1],{layout:'modal',width:720,overlay:true,hiddenFields:{source:'website',path:location.pathname}});}
+    catch(x){window.open(a.href,'_blank','noopener');}
+  },true);
+})();
 </script>
 </body>
 </html>
