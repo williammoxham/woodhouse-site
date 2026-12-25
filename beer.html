@@ -1643,7 +1643,7 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
   <div class="wrap">
     <div class="sec-head">
       <h2>On <span class="o">Tap</span></h2>
-      <div><p class="lede">Straight from our bar. This list updates itself from what we're pouring right now: house beers, guest taps, spritzes, cider, wine and zero proof.</p>
+      <div><p class="lede">Straight from our bar. This list updates itself from what we're pouring right now: house beers, spritzes, cider, wine and zero proof.</p>
       <p class="c3-chip" id="tapChip" style="margin-top:18px;display:inline-flex"><span class="dot"></span><span id="tapChipText">Loading the bar</span></p></div>
     </div>
     <div class="tap-tabs" id="tapTabs" role="group" aria-label="Drink categories"></div>
@@ -1913,7 +1913,7 @@ MENU:{
 /* ---- Drinks: live from Square via /api/taps (what actually sold in the last 7 days).
         This snapshot is only shown if Square can't be reached. Snapshot taken Nov 5, 2026. ---- */
 /* which group a drink belongs in, whatever Square's category says (lowercase name: group key) */
-TAP_GROUP_FIX:{'slippery slope':'house','black lager':'guest'},
+TAP_GROUP_FIX:{'slippery slope':'house'},
 TAPS_SNAPSHOT:{updated:'2026-11-05',groups:[
   {key:'house',label:'Woodhouse Beer',items:[
     {name:'Egyptian Cotton',desc:'Hazy IPA · 6.1% ABV · Cashmere, Idaho 7, Azacca, Citra, Mosaic',abv:6.1,style:'Hazy IPA',color:'#12BF94',sizes:[['Pint (16oz)',900],['Tulip (12oz)',700],['Taster (5oz)',300],['Crowler (32oz)',1700]]},
@@ -1921,10 +1921,6 @@ TAPS_SNAPSHOT:{updated:'2026-11-05',groups:[
     {name:'Herringbone',desc:'Pale Ale · 5.8% ABV · Mosaic, Simcoe, Citra',abv:5.8,style:'Pale Ale',color:'#2693FF',sizes:[['Pint (16oz)',900],['Tulip (12oz)',600],['Taster (5oz)',300]]},
     {name:'Dark & Ominous Tones',desc:'Milk Stout · 7.5% ABV',abv:7.5,style:'Milk Stout',color:'#593C00',sizes:[['Pint (16oz)',700],['Tulip (12oz)',600],['Taster (5oz)',300],['Crowler (32oz)',1200]]},
     {name:'Framboise',desc:'',style:'Raspberry',color:'#990838',sizes:[['Tulip (12oz)',800],['Taster (5oz)',400],['Bottle',1500]]}
-  ]},
-  {key:'guest',label:'Guest Taps',items:[
-    {name:'Slippery Slope',desc:'',style:'House beer',color:'#12BF94',sizes:[['Pint (16oz)',900]]},
-    {name:'Black Lager',desc:'',style:'Guest beer',color:'#2b1a10',sizes:[['Pint (16oz)',900]]}
   ]},
   {key:'spritz',label:'Spritzes & Seltzers',items:[
     {name:'Lemoncello Spritz',desc:'',color:'#FFBF00',sizes:[['Tulip (12oz)',1000],['Taster (5oz)',500]]},
@@ -3187,7 +3183,7 @@ const money=c=>c==null?'':'$'+(c%100?(c/100).toFixed(2):c/100);
 let curTab='all',data=null;
 function renderTaps(){
   if(!groupsEl||!data)return;
-  const groups=data.groups.filter(g=>g.items.length);
+  const groups=data.groups.filter(g=>g.items.length&&g.key!=='guest');
   tabsEl.innerHTML=[['all','Everything']].concat(groups.map(g=>[g.key,g.label])).map(([k,l])=>`<button type="button" aria-pressed="${k===curTab}" data-k="${k}">${esc(l)}${k!=='all'?`<span>${groups.find(g=>g.key===k).items.length}</span>`:''}</button>`).join('');
   tabsEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{curTab=b.dataset.k;renderTaps();}));
   groupsEl.innerHTML=groups.filter(g=>curTab==='all'||g.key===curTab).map(g=>`<div class="tap-group"><h3 class="tap-gh">${esc(g.label)}</h3><div class="taps">${g.items.map((t,i)=>{
@@ -3199,7 +3195,7 @@ function renderTaps(){
 }
 function fixGroups(d){const fix=D.TAP_GROUP_FIX||{},groups=d.groups.map(g=>Object.assign({},g,{items:[]}));const by={};groups.forEach(g=>by[g.key]=g);
   d.groups.forEach(g=>g.items.forEach(t=>{const k=fix[(t.name||'').toLowerCase().trim()];let dest=by[k||g.key];
-    if(!dest){dest={key:k,label:k==='house'?'Woodhouse Beer':'Guest Taps',items:[]};by[k]=dest;groups.splice(k==='house'?0:1,0,dest);}
+    if(!dest){dest={key:k,label:k==='house'?'Woodhouse Beer':k,items:[]};by[k]=dest;groups.splice(k==='house'?0:1,0,dest);}
     dest.items.push(k==='house'&&/guest/i.test(t.style||'')?Object.assign({},t,{style:'House beer'}):t);}));
   return Object.assign({},d,{groups});}
 function setTaps(d,live){
