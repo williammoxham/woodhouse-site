@@ -4,7 +4,6 @@ const { sq, LOCATION } = require('./_square');
 
 const GROUPS = [
   { key: 'house', label: 'Woodhouse Beer' },
-  { key: 'guest', label: 'Guest Taps' },
   { key: 'spritz', label: 'Spritzes & Seltzers' },
   { key: 'kombucha', label: 'Hard Kombucha' },
   { key: 'cider', label: 'Cider' },
@@ -17,7 +16,7 @@ function groupFor(catNames, name) {
   const c = catNames.join('|').toLowerCase();
   if (/food|kitchen|merch/.test(c) && !/beer|wine|cider|drink|kombucha/.test(c)) return null;
   if (/spritz|seltzer/i.test(name)) return 'spritz';
-  if (/beer \(purchased\)/.test(c)) return 'guest';
+  if (/beer \(purchased\)/.test(c)) return null; // purchased beers are not listed on the site
   if (/kombucha/.test(c)) return 'kombucha';
   if (/cider/.test(c)) return 'cider';
   if (/wine/.test(c)) return 'wine';
