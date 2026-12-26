@@ -37,7 +37,12 @@ module.exports = async (req, res) => {
     const data = await getJson(PATH);
     const upcoming = (data.upcoming || data.items || []).filter((e) => e.startDate).map(shape);
     const past = (data.past || []).filter((e) => e.startDate).slice(0, 40).map(shape);
-    send(res, { events: upcoming, past, calendarUrl: ORIGIN + PATH });
+    // Squarespace can move an event to "past" once it starts. Keep anything from today (Pacific) in the list.
+    const laDay = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(ms));
+    const today = laDay(Date.now());
+    const seen = new Set(upcoming.map((e) => e.url + '|' + e.start));
+    const todays = past.filter((e) => (laDay(e.start) === today || +e.end > Date.now()) && !seen.has(e.url + '|' + e.start));
+    send(res, { events: todays.concat(upcoming), past, calendarUrl: ORIGIN + PATH });
   } catch (err) {
     send(res, { events: [], past: [], error: String(err.message || err) });
   }
