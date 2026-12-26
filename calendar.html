@@ -1556,6 +1556,14 @@ p,li,dd,figcaption,small,.prose,.pair{text-wrap:pretty}
 .o{color:var(--teal)!important;-webkit-text-stroke:0!important}
 .wall-row:nth-child(3) span{color:rgba(var(--cream-rgb),.5)!important;-webkit-text-stroke:0!important}p,li,dd,summary,figcaption,.lede{text-wrap:pretty}h1,h2,h3,h4{text-wrap:balance}
 </style>
+<style id="today-ev">
+/* today's events: a teal ring so they stand out */
+.ev.is-today,.pc.is-today{border-color:var(--teal)!important;box-shadow:0 0 0 1px var(--teal),0 18px 50px rgba(var(--teal-rgb),.18)}
+.ev-chip.live{display:inline-flex;align-items:center;gap:7px}
+.ev-chip.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:evPulse 1.6s ease-in-out infinite}
+@keyframes evPulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.ev-chip.live::before{animation:none}}
+</style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -2053,7 +2061,7 @@ function normApi(x){
 }
 const ticketFor=e=>{const k=Object.keys(D.TICKETS||{}).find(t=>t.toLowerCase().replace(/[^a-z0-9]/g,'')===String(e.t).toLowerCase().replace(/[^a-z0-9]/g,''));
   if(k&&!e.tickets)e.tickets=D.TICKETS[k];const m=String(e.body||e.p||'').match(/\$\s?(\d+)[^.\n]{0,20}door/i);if(m)e.door='$'+m[1]+' at the door';return e;};
-const isUpcoming=e=>{const k=e.y*10000+e.m*100+e.d;return k>todayKey||(k===todayKey&&now.h*60+now.min<e.eh*60);};
+const isUpcoming=e=>{const k=e.y*10000+e.m*100+e.d;return k>=todayKey;}; /* today's events stay up all day */
 const evSort=(a,b)=>(a.y*1e4+a.m*100+a.d+a.sh/100)-(b.y*1e4+b.m*100+b.d+b.sh/100);
 /* loadEvents(cb): calls cb immediately with fallback, then again with Squarespace data when it arrives */
 function loadEvents(cb){
@@ -2387,6 +2395,7 @@ function renderFilters(){
   filt.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.cat;renderFilters();renderList();}));
 }
 const wdOf=e=>WD[new Date(Date.UTC(e.y,e.m-1,e.d,12)).getUTCDay()];
+const todayChip=e=>{const t=now.h+now.min/60;return t>=e.sh&&t<e.eh?'<span class="ev-chip live">Happening now</span>':t>=e.eh?'<span class="ev-chip">Today</span>':e.sh>=17?'<span class="ev-chip">Tonight</span>':'<span class="ev-chip">Today</span>';};
 const dayDiff=e=>Math.round((Date.UTC(e.y,e.m-1,e.d)-Date.UTC(now.y,now.m-1,now.d))/864e5);
 const ticketChip=e=>e.tickets||e.cats.includes('Ticketed');
 let view='cards',shown=[],monthKey=null,pickDay=null;
@@ -2401,8 +2410,8 @@ function renderCards(){
   ev.forEach((e,i)=>{
     const mk=e.y*100+e.m;if(mk!==lastM){html+=`<p class="cal-month">${new Date(Date.UTC(e.y,e.m-1,15)).toLocaleString('en-US',{month:'long',timeZone:'UTC'})} <span>${e.y}</span></p>`;lastM=mk;}
     const diff=dayDiff(e);
-    const chip=diff===0?'<span class="ev-chip">Tonight</span>':diff===1?'<span class="ev-chip soft">Tomorrow</span>':'';
-    html+=`<article class="pc" id="ev-${window.WH.slug(e.t)}">
+    const chip=diff===0?todayChip(e):diff===1?'<span class="ev-chip soft">Tomorrow</span>':'';
+    html+=`<article class="pc${diff===0?' is-today':''}" id="ev-${window.WH.slug(e.t)}">
       <button type="button" class="pc-art" data-i="${i}" aria-label="More about ${esc(e.t)}">${e.img?`<span class="pc-img" style="background-image:url('${e.img}')"></span>`:`<span class="pc-img pc-noimg"><svg viewBox="-20 -10 296 360" aria-hidden="true"><use href="#wmark"/></svg></span>`}${chip}
         <span class="pc-date"><b>${e.d}</b><span>${MON[e.m-1]}<br>${wdOf(e).slice(0,3)}</span></span></button>
       <div class="pc-body">
